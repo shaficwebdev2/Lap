@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><title>Shipment review workspace</title>
+  <link rel="stylesheet" href="/review.css">
+</head>
+<body>
+  <header class="topbar"><div><div class="eyebrow">LOGISTICS OPERATIONS</div><h1>Shipment review</h1></div><div id="identity" class="identity">Not signed in</div></header>
+  <main>
+    <section id="login-panel" class="panel login-panel">
+      <h2>Sign in to your workspace</h2><p>Use your company account. Your session stays in this browser tab and is not saved to local storage.</p>
+      <form id="login-form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form>
+    </section>
+    <section id="workspace" hidden>
+      <section id="platform-admin-panel" class="panel spaced-panel" hidden><h2>Platform onboarding</h2><p id="platform-admin-help" class="muted-small"></p><form id="create-tenant-form"><label>Client company name<input id="new-tenant-name" maxlength="200" required></label><label>Tenant slug (optional)<input id="new-tenant-slug" maxlength="63" placeholder="auto-generated-from-name"></label><label>First company administrator email<input id="new-tenant-owner" type="email" autocomplete="off" required></label><label>Initial password<input id="new-tenant-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button type="submit">Create company and administrator</button><p class="muted-small">The account is created directly and activated immediately. Share the credentials manually; the password is not stored or shown again by this application.</p></form><section id="platform-prospect-centre" class="subpanel spaced-panel" hidden>
+<h3>Prospect Demo Centre</h3>
+<p class="muted-small">Track prospective companies and sales follow-ups here. A prospect is not a production tenant. Demo uploads require recorded permission, private malware scanning and an isolated workspace. Demo output is watermarked preview-only; no customs submission or production write is possible.</p>
+<form id="prospect-create-form" class="field-evidence">
+<label>Company name<input id="prospect-company-name" maxlength="200" required></label>
+<label>Location<input id="prospect-location" maxlength="200"></label>
+<label>Contact name<input id="prospect-contact-name" maxlength="160"></label>
+<label>Contact role<input id="prospect-contact-role" maxlength="120"></label>
+<label>Business email<input id="prospect-email" type="email" maxlength="254"></label>
+<label>Business phone<input id="prospect-phone" maxlength="40"></label>
+<label>Lead source<input id="prospect-source" maxlength="120" placeholder="Cold call, referral, website"></label>
+<label>Follow-up date<input id="prospect-follow-up" type="datetime-local"></label>
+<button type="submit">Add prospect</button>
+</form>
+<div class="queue-filters"><label>Search prospects<input id="prospect-search" type="search" maxlength="100" placeholder="Company, contact or email"></label><label>Pipeline status<select id="prospect-status"><option value="">All statuses</option><option>lead</option><option>contacted</option><option>permission_requested</option><option>permission_granted</option><option>demo_preparing</option><option>processing</option><option>results_ready</option><option>presented</option><option>follow_up</option><option>converted</option><option>closed</option></select></label><button id="prospect-search-apply" class="secondary" type="button">Search</button><button id="prospect-refresh" class="secondary" type="button">Refresh</button></div>
+<div id="platform-prospect-rows"></div><div id="prospect-pagination" class="queue-pagination" aria-live="polite"></div>
+</section><section id="platform-company-list" class="subpanel spaced-panel" hidden><h3>Managed companies</h3><p class="muted-small">Platform-level view shows company setup status and account counts only. Shipment documents and customer shipment data remain tenant-scoped.</p><div id="platform-company-rows"></div></section></section>
+      <div class="toolbar panel"><label>Company / tenant<select id="tenant-select"><option value="">Loading companies…</option></select></label><button id="refresh-queue" class="secondary">Refresh queue</button><button id="manage-exceptions" class="secondary" hidden>Exception queue</button><button id="manage-validation" class="secondary" hidden>Validation rules</button><button id="run-reconciliation" class="secondary" hidden>Find shipment groups</button><button id="manage-staff" class="secondary" hidden>Manage staff</button><button id="manage-audit" class="secondary" hidden>Audit history</button><button id="manage-company" class="secondary" hidden>Company setup</button><button id="manage-output" class="secondary" hidden>Output mappings</button><button id="manage-integrations" class="secondary" hidden>Integrations</button><button id="sign-out" class="quiet">Sign out</button></div>
+      <section id="manual-upload-panel" class="panel spaced-panel" aria-labelledby="manual-upload-heading">
+        <h2 id="manual-upload-heading">Upload shipment documents</h2>
+        <p class="muted-small">Upload one original file at a time. Files are checked, stored privately and queued for processing; they are not automatically approved or submitted to customs. Maximum 50 MiB per file.</p>
+        <div class="actions">
+          <label for="manual-upload-file">Choose document</label>
+          <input id="manual-upload-file" type="file" accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.webp,.csv,.xml,application/pdf,image/jpeg,image/png,image/tiff,image/webp,text/csv,application/xml">
+          <button id="manual-upload-submit" type="button">Upload and queue</button>
+        </div>
+        <p id="manual-upload-status" class="muted-small" role="status" aria-live="polite">No file selected.</p>
+      </section>
+      <div class="workspace-grid">
+        <aside class="panel queue-panel"><div class="section-heading"><h2>Review queue</h2><span id="queue-count" class="count">0</span></div><div class="queue-filters"><label>Find shipment<input id="queue-search" type="search" maxlength="100" placeholder="Reference number"></label><label>Status<select id="queue-state"><option value="">All active review states</option><option value="received">Received</option><option value="processing">Processing</option><option value="needs_information">Needs information</option><option value="needs_review">Needs review</option><option value="ready_for_approval">Ready for approval</option><option value="exception">Exception</option></select></label><button id="queue-filter-apply" class="secondary">Apply filters</button></div><div id="queue" class="queue"><p class="muted">Select a company to load shipments.</p></div><div id="queue-pagination" class="queue-pagination" aria-live="polite"></div></aside>
+        <section id="review-panel" class="panel review-panel"><div class="empty-state"><h2>Select a shipment</h2><p>Original documents and extracted information will appear here side by side. Machine suggestions remain separate from human decisions.</p></div></section>
+      </div>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+  </main>
+  <script src="/review.js" defer></script>
+</body>
+</html>

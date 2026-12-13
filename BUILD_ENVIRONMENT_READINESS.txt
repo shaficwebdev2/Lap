@@ -1,0 +1,3 @@
+CLAMAV_HOST configured: no
+xmllint available in this build container: no
+Supabase CLI available: no
