@@ -4,7 +4,7 @@ import { readFile, readdir } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
 
-test('remote deployment runbook matches the six pending migrations after Phase 58', async () => {
+test('remote deployment runbook matches the eight pending migrations after Phase 58', async () => {
   const runbook = await readFile(new URL('SUPABASE_REMOTE_DEPLOYMENT_RUNBOOK.md', root), 'utf8');
   const migrations = await readdir(new URL('supabase/migrations/', root));
   const pending = [
@@ -14,14 +14,16 @@ test('remote deployment runbook matches the six pending migrations after Phase 5
     '20261212190000_phases_86_87_demo_processing.sql',
     '20261212193000_phases_88_89_demo_review_and_decisions.sql',
     '20261212200000_phases_90_to_99_demo_release_controls.sql',
+    '20261214100000_phase_101_review_permission_and_supervisor_role.sql',
+    '20261214101000_phase_102_manual_upload_worker_scan_handoff.sql',
   ];
   for (const filename of pending) {
     assert.ok(migrations.includes(filename), `missing pending migration ${filename}`);
     assert.ok(runbook.includes(filename), `runbook omits ${filename}`);
   }
   assert.match(runbook, /through `20261212190251`/);
-  assert.match(runbook, /six migrations/);
-  assert.doesNotMatch(runbook, /confirm all eight versions/i);
+  assert.match(runbook, /eight migrations/);
+  assert.match(runbook, /confirm all eight pending versions/i);
   assert.match(runbook, /Do not use `supabase db reset` against the remote project/);
   assert.match(runbook, /Storage object bytes are not included/);
 });
@@ -37,5 +39,5 @@ test('post-deployment SQL verification checks every private bucket, including th
   ]) assert.ok(sql.includes(`'${bucket}'`), `verification omits ${bucket}`);
   assert.match(sql, /when b\.public then 'FAIL_PUBLIC'/);
   assert.match(sql, /storage_object_inventory/);
-  assert.match(sql, /six pending migrations/);
+  assert.match(sql, /all eight pending migrations/);
 });

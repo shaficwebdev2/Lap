@@ -78,7 +78,7 @@ test('manual upload requires authenticated active tenant membership and provisio
   const userClient={auth:{getUser:async()=>({data:{user:{id:'user-1'}},error:null})},from:table=>({select:()=>{const q={eq(){return q;},maybeSingle:async()=>({data:{tenant_id:tenantId},error:null})};return q;}})};
   const admin=fakeAdmin();
   const result=await acceptManualUpload({userClient,adminClient:admin,accessToken:'valid-token',tenantId,requestId:'client-req-123',files:[{originalFilename:'upload.pdf',bytes:pdf,declaredMediaType:'application/pdf'}]});
-  assert.equal(result.status,'stored'); assert.ok(admin.state.rpc.some(x=>x.name==='ensure_manual_upload_integration')); assert.equal(result.jobCompleted,true);
+  assert.equal(result.status,'stored'); assert.ok(admin.state.rpc.some(x=>x.name==='ensure_manual_upload_integration')); assert.equal(result.intakeQueued,true); assert.equal(admin.state.rpc.some(x=>x.name==='complete_manual_upload_intake'),false);
 });
 
 import { createHmac } from 'node:crypto';
@@ -115,7 +115,7 @@ test('worker completes a previously stored manual event without requiring provid
   const job={id:'123e4567-e89b-42d3-a456-426614174099',tenant_id:tenantId,entity_id:'123e4567-e89b-42d3-a456-426614174098',status:'leased',lease_owner:'worker-1'};
   const calls=[];
   function queryFor(table) {
-    const q={select(){return q;},eq(){return q;},order(){return q;},single:async()=> table==='inbound_events'?({data:{id:job.entity_id,tenant_id:tenantId,integration_id:integrationId,provider:'manual',payload_metadata:{},channel:'manual'},error:null}):({data:{id:integrationId,provider:'manual',channel:'manual',status:'active',secret_ref:null},error:null}),then:undefined};
+    const q={select(){return q;},eq(){return q;},order(){return q;},single:async()=> table==='inbound_events'?({data:{id:job.entity_id,tenant_id:tenantId,integration_id:integrationId,provider:'manual',provider_event_id:'manual:req-123',payload_metadata:{},channel:'manual'},error:null}):({data:{id:integrationId,provider:'manual',channel:'manual',status:'active',secret_ref:null},error:null}),then:undefined};
     if(table==='inbound_attachments') q.then=undefined;
     return q;
   }
@@ -124,12 +124,56 @@ test('worker completes a previously stored manual event without requiring provid
     }; 
   admin.from=(table)=>{
     if(table==='inbound_attachments') return {select(){return this;},eq(){return this;},order:async()=>({data:[{id:'123e4567-e89b-42d3-a456-426614174002',provider_attachment_id:'manual-0',original_filename:'a.pdf',declared_media_type:'application/pdf',declared_size_bytes:pdf.length,status:'stored',storage_object_key:'existing',attachment_index:0}],error:null})};
-    if(table==='inbound_events') return {select(){return this;},eq(){return this;},single:async()=>({data:{id:job.entity_id,tenant_id:tenantId,integration_id:integrationId,provider:'manual',payload_metadata:{},channel:'manual'},error:null})};
+    if(table==='inbound_events') return {select(){return this;},eq(){return this;},single:async()=>({data:{id:job.entity_id,tenant_id:tenantId,integration_id:integrationId,provider:'manual',provider_event_id:'manual:req-123',payload_metadata:{},channel:'manual'},error:null})};
     if(table==='integrations') return {select(){return this;},eq(){return this;},single:async()=>({data:{id:integrationId,provider:'manual',channel:'manual',status:'active',secret_ref:null},error:null})};
     if(table==='jobs') return {update(v){calls.push(v);return this;},eq(){return this;},gt(){return this;},select(){return this;},maybeSingle:async()=>({data:{id:job.id},error:null})};
   };
   const result=await processAttachmentIngestJob({adminClient:admin,job,workerId:'worker-1',resolveIntegrationCredentials:async()=>{throw new Error('should_not_be_called');}});
   assert.equal(result.status,'succeeded'); assert.equal(result.documentCount,1); assert.equal(calls.at(-1).status,'succeeded');
+});
+
+
+test('stored manual upload is scanned, released, receipted and only then completes its intake job',async()=>{
+  const job={id:'123e4567-e89b-42d3-a456-426614174099',tenant_id:tenantId,entity_id:'123e4567-e89b-42d3-a456-426614174098',status:'leased',lease_owner:'worker-1'};
+  const attachmentId='123e4567-e89b-42d3-a456-426614174002';
+  const documentId='123e4567-e89b-42d3-a456-426614174003';
+  const versionId='123e4567-e89b-42d3-a456-426614174004';
+  const objectKey=`${tenantId}/${attachmentId}/v1/${hash(pdf)}.pdf`;
+  const calls=[];
+  const chain=(terminal)=>({select(){return this;},eq(){return this;},in(){return this;},gt(){return this;},order(){return this;},maybeSingle:async()=>terminal(),single:async()=>terminal(),then(resolve,reject){return Promise.resolve(terminal()).then(resolve,reject);}});
+  const admin={
+    from(table){
+      if(table==='inbound_events')return chain(()=>({data:{id:job.entity_id,tenant_id:tenantId,integration_id:integrationId,provider:'manual',provider_event_id:'manual:req-123',payload_metadata:{},channel:'manual'},error:null}));
+      if(table==='inbound_attachments')return {
+        select(){return this;},eq(){return this;},order:async()=>({data:[{id:attachmentId,provider_attachment_id:'manual-0',original_filename:'a.pdf',declared_media_type:'application/pdf',declared_size_bytes:pdf.length,status:'stored',storage_object_key:objectKey,attachment_index:0}],error:null}),
+        maybeSingle:async()=>({data:{storage_object_key:objectKey},error:null}),
+        update(){return this;},
+      };
+      if(table==='integrations')return chain(()=>({data:{id:integrationId,provider:'manual',channel:'manual',status:'active',secret_ref:null},error:null}));
+      if(table==='documents')return chain(()=>({data:{id:documentId,current_version:1},error:null}));
+      if(table==='document_versions')return chain(()=>({data:{id:versionId,sha256_hex:hash(pdf),detected_media_type:'application/pdf'},error:null}));
+      if(table==='document_security_scans')return {insert(row){calls.push({table,op:'insert',row});return {select(){return this;},single:async()=>({data:{id:'scan-1',scan_status:'clean',sha256_hex:hash(pdf)},error:null})};}};
+      if(table==='document_security_scan_events')return {insert(row){calls.push({table,op:'insert',row});return Promise.resolve({error:null});}};
+      if(table==='intake_receipts')return {
+        upsert(row){calls.push({table,op:'upsert',row});return this;},
+        select(){return this;},eq(){return this;},in(){return this;},
+        maybeSingle:async()=>({data:{id:'receipt-1',idempotency_key:'a'.repeat(64),receipt_state:'registered',original_sha256:null},error:null}),
+        update(row){calls.push({table,op:'update',row});return this;},
+      };
+      if(table==='jobs')return {update(row){calls.push({table,op:'update',row});return this;},eq(){return this;},gt(){return this;},select(){return this;},maybeSingle:async()=>({data:{id:job.id,attempts:1,max_attempts:8},error:null})};
+      if(table==='job_attempt_history')return {insert(row){calls.push({table,op:'insert',row});return Promise.resolve({error:null});}};
+      throw new Error(`Unexpected table ${table}`);
+    },
+    rpc:async(name,args)=>{calls.push({rpc:name,args});if(name==='materialize_documents_for_inbound_event')return {data:{count:1,document_ids:[documentId],processing_run_ids:[],job_ids:[]},error:null};if(name==='release_clean_document_version_system')return {data:true,error:null};return {data:true,error:null};},
+    storage:{from:bucket=>({download:async key=>{assert.equal(bucket,'shipment-documents');assert.equal(key,objectKey);return {data:new Blob([pdf]),error:null};}})},
+  };
+  const result=await processAttachmentIngestJob({adminClient:admin,job,workerId:'worker-1',resolveIntegrationCredentials:async()=>{throw new Error('manual intake must not need provider credentials');},requireSecurityScan:true,trackIntakeReceipts:true,fileScanner:{name:'test-scanner',scan:async()=>({status:'clean'})}});
+  assert.equal(result.status,'succeeded');
+  assert.ok(calls.some(x=>x.table==='document_security_scans'&&x.op==='insert'));
+  assert.ok(calls.some(x=>x.rpc==='release_clean_document_version_system'));
+  assert.ok(calls.some(x=>x.table==='intake_receipts'&&x.op==='upsert'));
+  assert.ok(calls.some(x=>x.table==='intake_receipts'&&x.op==='update'&&x.row.receipt_state==='verified'));
+  assert.ok(calls.some(x=>x.table==='jobs'&&x.op==='update'&&x.row.status==='succeeded'));
 });
 
 import { handleManualUpload } from '../src/http/manual-upload.mjs';
@@ -146,7 +190,7 @@ test('manual upload HTTP boundary authenticates, checks tenant, and accepts a PD
   const userClient={auth:{getUser:async()=>({data:{user:{id:'user-1'}},error:null})},from:table=>({select(){const q={eq(){return q;},maybeSingle:async()=>table==='tenant_memberships'?({data:{tenant_id:tenantId},error:null}):({data:{id:integrationId},error:null})};return q;}})};
   const request={url:`/api/v1/tenants/${tenantId}/uploads`,headers:{authorization:'Bearer token','idempotency-key':'client-req-987','x-file-name':'manifest.pdf','content-type':'application/pdf','content-length':String(pdf.length)},async *[Symbol.asyncIterator](){yield pdf;}};
   const result=await handleManualUpload({request,adminClientFactory:()=>admin,userClientFactory:()=>userClient});
-  assert.equal(result.statusCode,202); assert.equal(result.body.accepted,true); assert.equal(result.body.jobCompleted,true);
+  assert.equal(result.statusCode,202); assert.equal(result.body.accepted,true); assert.equal(result.body.intakeQueued,true); assert.equal(admin.state.rpc.some(x=>x.name==='complete_manual_upload_intake'),false);
 });
 
 import { encryptIntegrationCredentials, decryptIntegrationCredentials } from '../src/infra/integration-credentials.mjs';

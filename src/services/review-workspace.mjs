@@ -164,10 +164,17 @@ export async function getShipmentReview(userClient, adminClient, { tenantId, shi
   const latestVersionByDoc = new Map();
   for (const version of versions) if (!latestVersionByDoc.has(version.document_id)) latestVersionByDoc.set(version.document_id,version);
   const latestRunByDoc = new Map();
-  const latestCompletedRunByDoc = new Map();
+  // Runs are ordered newest-first. Only expose fields from the newest run when
+  // that run reached a terminal extraction state. The database constraint uses
+  // `succeeded` / `needs_review` (never `completed`). Do not fall back to stale
+  // fields from an older run when the newest attempt failed or is still running.
+  const latestUsableRunByDoc = new Map();
   for (const run of runs) {
     if (!latestRunByDoc.has(run.document_id)) latestRunByDoc.set(run.document_id,run);
-    if (run.status === 'completed' && !latestCompletedRunByDoc.has(run.document_id)) latestCompletedRunByDoc.set(run.document_id,run);
+    if (!latestUsableRunByDoc.has(run.document_id) && ['succeeded','needs_review'].includes(run.status)) {
+      const newestRun = latestRunByDoc.get(run.document_id);
+      if (newestRun?.id === run.id) latestUsableRunByDoc.set(run.document_id,run);
+    }
   }
   const canDownload = await requireTenantPermission(userClient,{tenantId,userId,permission:'documents.download'}).then(()=>true).catch(error=>{
     if (error.code === 'PERMISSION_DENIED') return false;
@@ -175,8 +182,8 @@ export async function getShipmentReview(userClient, adminClient, { tenantId, shi
   });
   const documentCards = await Promise.all(documents.map(async doc => {
     const run = latestRunByDoc.get(doc.id) ?? null;
-    const completedRun = latestCompletedRunByDoc.get(doc.id) ?? null;
-    const sourceVersionId = completedRun?.document_version_id ?? run?.document_version_id ?? null;
+    const usableRun = latestUsableRunByDoc.get(doc.id) ?? null;
+    const sourceVersionId = usableRun?.document_version_id ?? run?.document_version_id ?? null;
     const version = versions.find(v=>v.id===sourceVersionId) ?? latestVersionByDoc.get(doc.id) ?? null;
     const link = (links ?? []).find(x => x.document_id===doc.id) ?? null;
     let signedUrl = null;
@@ -194,9 +201,9 @@ export async function getShipmentReview(userClient, adminClient, { tenantId, shi
       media_type:version.detected_media_type,created_at:version.created_at,signed_url:signedUrl,
     }:null, processing_run:run };
   }));
-  const completedRunIds = new Set([...latestCompletedRunByDoc.values()].map(x=>x.id));
+  const usableRunIds = new Set([...latestUsableRunByDoc.values()].map(x=>x.id));
   const fieldRun = new Map(runs.map(x=>[x.id,x]));
-  const fieldsWithContext = fields.filter(f=>completedRunIds.has(f.processing_run_id)).map(f=>({
+  const fieldsWithContext = fields.filter(f=>usableRunIds.has(f.processing_run_id)).map(f=>({
     ...f, document_id:fieldRun.get(f.processing_run_id)?.document_id ?? null,
     source_document_version_id:fieldRun.get(f.processing_run_id)?.document_version_id ?? null,
     evidence:evidence.filter(e=>e.extracted_field_id===f.id),

@@ -55,7 +55,7 @@ test('company administrator creates a direct active employee with operational ac
  const admin=adminClient({createUser:async attrs=>{createArgs=attrs;return {data:{user:{id:NEW,email:attrs.email}},error:null};},rpc:async(name,args)=>{rpcCall={name,args};return {data:{membership_id:M,status:'active',role_code:'operations_manager'},error:null};}});
  const result=await handleTenantAdminApi({request:req(`/api/v1/tenants/${T}/members`,'POST',{email:'staff@example.com',password:'LongSecurePassword!23'}),userClientFactory:async()=>userClient('users.manage'),adminClientFactory:async()=>admin});
  assert.equal(result.statusCode,201);assert.equal(createArgs.email,'staff@example.com');assert.equal(createArgs.email_confirm,true);
- assert.equal(rpcCall.name,'review_create_tenant_member');assert.equal(rpcCall.args.p_make_company_admin,false);
+ assert.equal(rpcCall.name,'review_create_tenant_member_v2');assert.equal(rpcCall.args.p_role_code,'operations_manager');
  assert.equal(result.body.member.status,'active');assert.equal(result.body.member.role_code,'operations_manager');
  assert.equal(JSON.stringify(rpcCall).includes('LongSecurePassword!23'),false);assert.equal(JSON.stringify(result.body).includes('LongSecurePassword!23'),false);
 });
@@ -63,7 +63,20 @@ test('company administrator creates a direct active employee with operational ac
 test('company administrator may appoint an additional company administrator',async()=>{
  let call;const admin=adminClient({rpc:async(name,args)=>{call={name,args};return {data:{membership_id:M,status:'active',role_code:'company_admin'},error:null};}});
  const result=await handleTenantAdminApi({request:req(`/api/v1/tenants/${T}/members`,'POST',{email:'second-admin@example.com',password:'LongSecurePassword!23',make_company_admin:true}),userClientFactory:async()=>userClient('users.manage'),adminClientFactory:async()=>admin});
- assert.equal(result.statusCode,201);assert.equal(call.args.p_make_company_admin,true);assert.equal(result.body.member.role_code,'company_admin');
+ assert.equal(result.statusCode,201);assert.equal(call.name,'review_create_tenant_member_v2');assert.equal(call.args.p_role_code,'company_admin');assert.equal(result.body.member.role_code,'company_admin');
+});
+
+
+test('company administrator may appoint a supervisor without granting company administration',async()=>{
+ let call;const admin=adminClient({rpc:async(name,args)=>{call={name,args};return {data:{membership_id:M,status:'active',role_code:'supervisor'},error:null};}});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/tenants/${T}/members`,'POST',{email:'supervisor@example.com',password:'LongSecurePassword!23',make_supervisor:true}),userClientFactory:async()=>userClient('users.manage'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,201);assert.equal(call.name,'review_create_tenant_member_v2');assert.equal(call.args.p_role_code,'supervisor');assert.equal(result.body.member.role_code,'supervisor');
+});
+
+test('company administrator cannot create one account as both supervisor and company administrator',async()=>{
+ let authCreated=false;const admin=adminClient({createUser:async attrs=>{authCreated=true;return {data:{user:{id:NEW,email:attrs.email}},error:null};}});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/tenants/${T}/members`,'POST',{email:'both@example.com',password:'LongSecurePassword!23',make_supervisor:true,make_company_admin:true}),userClientFactory:async()=>userClient('users.manage'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,400);assert.equal(result.body.error,'INVALID_MEMBER_ROLE_SELECTION');assert.equal(authCreated,false);
 });
 
 test('existing email accounts are rejected instead of silently linking shared identities',async()=>{

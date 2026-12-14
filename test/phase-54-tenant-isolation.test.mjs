@@ -85,7 +85,7 @@ test('Phase 54: generated-output reads are tied to tenant-owned output metadata 
 
 test('Phase 54: privileged database functions are explicitly revoked from public and browser roles in migrations', () => {
   const protectedFunctions = [
-    'review_approve_shipment','review_record_generated_output_v3','review_create_tenant_member',
+    'review_approve_shipment','review_record_generated_output_v3','review_create_tenant_member','review_create_tenant_member_v2',
     'platform_create_tenant_with_owner','platform_register_format_onboarding_sample',
     'platform_record_member_account_action_step','platform_claim_member_account_action_recovery',
   ];

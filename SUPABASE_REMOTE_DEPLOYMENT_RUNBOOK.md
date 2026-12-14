@@ -1,4 +1,4 @@
-# Supabase remote deployment — Phases 57–99
+# Supabase remote deployment — Phases 57–102
 
 ## Target verified
 
@@ -22,11 +22,11 @@ The following private buckets already exist and must be preserved:
 
 The `prospect-demo-documents` bucket does not yet exist. A fresh read-only inventory also confirmed that the four existing buckets currently contain zero objects; recheck immediately before deployment because Storage object bytes are not included in a PostgreSQL logical dump. The Phase 78–84 migration creates it as private, with a 50 MiB limit and the allowlisted document MIME types. The demo bucket deliberately has no authenticated-user Storage policy; the trusted server uses the server-only Supabase key and performs the consent, workspace, scan and path checks.
 
-The demo tables are absent from the remote project at inspection. Phases 57 and 58 are recorded as applied. The six migrations for Phases 59–99 below remain pending. The `prospect-demo-documents` bucket is still absent.
+The demo tables are absent from the remote project at inspection. Phases 57 and 58 are recorded as applied. Eight migrations (Phases 59–99 and 101–102) remain pending; the last remote-state inspection was 12 December and must be repeated read-only before deployment. The `prospect-demo-documents` bucket is still absent.
 
 ## Pending migrations — apply in this exact order
 
-The live migration history confirms that Phases 57 and 58 are already applied. Do not reapply them. The remaining six migrations are:
+The live migration history confirms that Phases 57 and 58 are already applied. Do not reapply them. The remaining eight migrations are:
 
 1. `20261212140000_phases_59_to_71_foundations.sql`
 2. `20261212160000_phases_72_to_77_platform_managed_output_profiles.sql`
@@ -34,6 +34,8 @@ The live migration history confirms that Phases 57 and 58 are already applied. D
 4. `20261212190000_phases_86_87_demo_processing.sql`
 5. `20261212193000_phases_88_89_demo_review_and_decisions.sql`
 6. `20261212200000_phases_90_to_99_demo_release_controls.sql`
+7. `20261214100000_phase_101_review_permission_and_supervisor_role.sql`
+8. `20261214101000_phase_102_manual_upload_worker_scan_handoff.sql`
 
 There are no separate migration files for Phase 55–56 or Phase 85. Do not move `supabase/archived_migrations/` into the active migrations directory. In particular, Phase 46's invitation workflow is intentionally archived; the approved employee-account workflow is direct creation by a company administrator.
 
@@ -48,7 +50,7 @@ There are no separate migration files for Phase 55–56 or Phase 85. Do not move
    sha256sum roles.sql schema.sql data.sql
    ```
 
-   Store the three files and checksum outside the repository in a private location, verify they are non-empty/readable, and do not share the connection string, database password, access token or service-role key in chat. Supabase CLI dumps exclude managed `auth` and `storage` schemas and Storage object bytes. The latest inventory found two Auth user records, which are not included in the standard CLI dump; the six planned migrations do not alter Auth user rows, but a full-project disaster-recovery plan must separately account for Auth users/settings and Storage configuration/objects. At the latest read-only inventory, all four existing private buckets had zero objects, but recheck immediately before deployment. See [Supabase Database Backups](https://supabase.com/docs/guides/platform/backups), [Backup and Restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) and [Supabase CLI db dump](https://supabase.com/docs/reference/cli/supabase-db-dump).
+   Store the three files and checksum outside the repository in a private location, verify they are non-empty/readable, and do not share the connection string, database password, access token or service-role key in chat. Supabase CLI dumps exclude managed `auth` and `storage` schemas and Storage object bytes. The latest inventory found two Auth user records, which are not included in the standard CLI dump; the eight planned migrations do not alter Auth user rows, but a full-project disaster-recovery plan must separately account for Auth users/settings and Storage configuration/objects. At the latest read-only inventory, all four existing private buckets had zero objects, but recheck immediately before deployment. See [Supabase Database Backups](https://supabase.com/docs/guides/platform/backups), [Backup and Restore using the CLI](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) and [Supabase CLI db dump](https://supabase.com/docs/reference/cli/supabase-db-dump).
 2. Do not use `supabase db reset` against the remote project.
 2. Work from the repository root containing `supabase/migrations/`.
 3. Install/use the Supabase CLI and authenticate with a Supabase access token. Do not put the access token, database password, service-role key or secret key in the repository.
@@ -58,7 +60,7 @@ There are no separate migration files for Phase 55–56 or Phase 85. Do not move
 7. Run the CLI's remote dry-run for `db push`; inspect the exact pending migration list. Do not proceed if it includes an unexpected migration, an archived Phase 46 file, or a destructive operation.
 8. Apply the pending migrations to the linked development project in timestamp order. Run only one deploy at a time.
 9. Run `supabase/verify_phases_57_99.sql` against the same project and inspect every returned row. Every required table, function, grant, RLS flag and private bucket check must pass.
-10. Re-list remote migrations and confirm the six pending versions are recorded in addition to the already-applied Phase 57–58 versions.
+10. Re-list remote migrations and confirm all eight pending versions are recorded in addition to the already-applied Phase 57–58 versions.
 11. Run Supabase Security, Performance and Health issue checks. Resolve critical findings and review warnings before enabling any worker.
 
 Supabase CLI v3 changed remote-target behavior and now defaults many commands to local. Check the installed CLI version and each command's `--help`; use the documented remote-target flag for that installed version. Do not blindly copy an old CLI command that might target the local stack or a different project.

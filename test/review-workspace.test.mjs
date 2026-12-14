@@ -157,7 +157,7 @@ test('shipment review assembles original document, signed preview, extracted fie
     shipment_documents:[{document_id:'99999999-9999-4999-8999-999999999999',relationship:'primary',linked_at:'2026-12-08T00:00:00Z'}],
     documents:[{id:'99999999-9999-4999-8999-999999999999',document_type:'bill_of_lading',current_version:1,created_at:'2026-12-08T00:00:00Z'}],
     document_versions:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',document_id:'99999999-9999-4999-8999-999999999999',version_number:1,storage_bucket:'shipment-documents',storage_object_key:`${TENANT}/99999999-9999-4999-8999-999999999999/v1/${'b'.repeat(64)}.pdf`,sha256_hex:'b'.repeat(64),byte_size:123,detected_media_type:'application/pdf',created_at:'2026-12-08T00:00:00Z'}],
-    document_processing_runs:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',document_id:'99999999-9999-4999-8999-999999999999',document_version_id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',run_number:1,status:'completed',classification:'bill_of_lading',classification_confidence:null,classification_calibrated:false,ocr_engine:null,ocr_engine_version:null,extraction_engine:'rules',extraction_engine_version:'1',schema_version:'bol-v1',created_at:'2026-12-08T00:00:00Z',completed_at:'2026-12-08T00:01:00Z',error_code:null}],
+    document_processing_runs:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',document_id:'99999999-9999-4999-8999-999999999999',document_version_id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',run_number:1,status:'needs_review',classification:'bill_of_lading',classification_confidence:null,classification_calibrated:false,ocr_engine:null,ocr_engine_version:null,extraction_engine:'rules',extraction_engine_version:'1',schema_version:'bol-v1',created_at:'2026-12-08T00:00:00Z',completed_at:'2026-12-08T00:01:00Z',error_code:null}],
     extracted_fields:[{id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',processing_run_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',field_name:'consignee',candidate_index:0,value_json:'ABC LTD',field_state:'present',ocr_confidence:null,extraction_confidence:null,confidence_status:'uncalibrated',calibration_version:null,reason_codes:[],validation_status:'unvalidated',conflict_status:'none',risk_level:'high',review_required:true,created_at:'2026-12-08T00:01:00Z'}],
     field_evidence:[{id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',extracted_field_id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',page_number:1,source_text:'CONSIGNEE: ABC LTD',bounding_box:null,table_reference:null,evidence_kind:'text_snippet',created_at:'2026-12-08T00:01:00Z'}],
     conflicts:[],validation_runs:[{id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',revision_number:1,ruleset_version:1,status:'pending',created_at:'2026-12-08T00:02:00Z'}],
@@ -170,11 +170,41 @@ test('shipment review assembles original document, signed preview, extracted fie
   const admin={storage:{from:(bucket)=>({createSignedUrl:async(key,seconds)=>({data:{signedUrl:`https://storage.example/${bucket}/${key}?ttl=${seconds}`},error:null})})}};
   const result=await getShipmentReview(client,admin,{tenantId:TENANT,shipmentId:SHIPMENT,userId:USER});
   assert.equal(result.documents[0].version.signed_url,`https://storage.example/shipment-documents/${TENANT}/99999999-9999-4999-8999-999999999999/v1/${'b'.repeat(64)}.pdf?ttl=120`);
+  assert.equal(result.documents[0].processing_run.status,'needs_review');
+  assert.equal(result.extracted_fields.length,1);
+  assert.equal(result.extracted_fields[0].field_name,'consignee');
   assert.equal(result.extracted_fields[0].evidence[0].page_number,1);
   assert.equal(result.shipment.current_revision_data.canonical_data.consignee,'ABC LTD');
   assert.equal(result.validation_runs[0].status,'pending');
 });
 
+
+
+test('review workspace does not fall back to stale fields when the newest processing run failed',async()=>{
+  const docId='99999999-9999-4999-8999-999999999999';
+  const versionId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const olderRun='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+  const newestRun='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  const rows={
+    shipments:[{id:SHIPMENT,tenant_id:TENANT,display_reference:'TEST-001',state:'needs_review',current_revision:1,created_at:'2026-12-08T00:00:00Z',updated_at:'2026-12-08T01:00:00Z'}],
+    shipment_revisions:[{revision_number:1,revision_hash:'a'.repeat(64),canonical_data:{},created_at:'2026-12-08T00:00:00Z'}],
+    shipment_documents:[{document_id:docId,relationship:'primary',linked_at:'2026-12-08T00:00:00Z'}],
+    documents:[{id:docId,document_type:'bill_of_lading',current_version:1,created_at:'2026-12-08T00:00:00Z'}],
+    document_versions:[{id:versionId,document_id:docId,version_number:1,storage_bucket:'shipment-documents',storage_object_key:`${TENANT}/${docId}/v1/${'b'.repeat(64)}.pdf`,sha256_hex:'b'.repeat(64),byte_size:123,detected_media_type:'application/pdf',created_at:'2026-12-08T00:00:00Z'}],
+    document_processing_runs:[
+      {id:newestRun,document_id:docId,document_version_id:versionId,run_number:2,status:'failed',classification:'bill_of_lading',created_at:'2026-12-08T00:02:00Z'},
+      {id:olderRun,document_id:docId,document_version_id:versionId,run_number:1,status:'needs_review',classification:'bill_of_lading',created_at:'2026-12-08T00:01:00Z'},
+    ],
+    extracted_fields:[{id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',processing_run_id:olderRun,field_name:'consignee',candidate_index:0,value_json:'STALE LTD',field_state:'present',review_required:true}],
+    field_evidence:[],conflicts:[],validation_runs:[],shipment_field_decisions:[],validation_issues:[],audit_events:[],
+    tenant_memberships:[{id:'44444444-4444-4444-8444-444444444444'}],membership_roles:[{role_id:'55555555-5555-4555-8555-555555555555'}],role_permissions:[{permission_code:'documents.download'},{permission_code:'shipments.read'}],
+  };
+  const client={from:table=>new Query(rows[table]??[])};
+  const admin={storage:{from:bucket=>({createSignedUrl:async(key,seconds)=>({data:{signedUrl:`https://storage.example/${bucket}/${key}?ttl=${seconds}`},error:null})})}};
+  const result=await getShipmentReview(client,admin,{tenantId:TENANT,shipmentId:SHIPMENT,userId:USER});
+  assert.equal(result.documents[0].processing_run.status,'failed');
+  assert.equal(result.extracted_fields.length,0);
+});
 
 test('review workspace refuses to sign a document object whose tenant/document/version/hash path does not match metadata',async()=>{
   const rows={

@@ -33,8 +33,8 @@ export async function processDemoProcessingJob({adminClient,job,workerId,ocrProv
  let heartbeatBusy=false;let leaseLost=false;const processingStartedAt=Date.now();
  const heartbeat=setInterval(async()=>{if(heartbeatBusy||leaseLost)return;if(Date.now()-processingStartedAt>maxRuntimeSeconds*1000){leaseLost=true;return;}heartbeatBusy=true;try{const result=await adminClient.rpc('platform_heartbeat_demo_processing_job',{p_job_id:job.id,p_worker_id:workerId,p_lease_seconds:120});if(result.error||result.data!==true)leaseLost=true;}catch{leaseLost=true;}finally{heartbeatBusy=false;}},heartbeatIntervalMs);
  try{
-  const workspace=await queryOne(adminClient,'platform_demo_workspaces','id,prospect_id,consent_id,status,expires_at,processing_profile_version',{id:job.demo_workspace_id});
-  if(!workspace||workspace.status!=='ready'||new Date(workspace.expires_at).getTime()<=Date.now()||workspace.consent_id!==job.consent_id)fail('DEMO_WORKSPACE_NOT_ACTIVE');
+  const workspace=await queryOne(adminClient,'platform_demo_workspaces','id,prospect_id,consent_id,status,expires_at,legal_hold,processing_profile_version',{id:job.demo_workspace_id});
+  if(!workspace||workspace.status!=='ready'||workspace.legal_hold||new Date(workspace.expires_at).getTime()<=Date.now()||workspace.consent_id!==job.consent_id)fail('DEMO_WORKSPACE_NOT_ACTIVE');
   const consent=await queryOne(adminClient,'platform_prospect_consents','id,status,permitted_scopes,expires_at',{id:workspace.consent_id,prospect_id:workspace.prospect_id});
   if(!consent||consent.status!=='active'||(consent.expires_at&&new Date(consent.expires_at).getTime()<=Date.now())||!REQUIRED_SCOPES.every(x=>(consent.permitted_scopes??[]).includes(x)))fail('ACTIVE_PROSPECT_CONSENT_REQUIRED');
   const document=await queryOne(adminClient,'platform_demo_documents','id,demo_workspace_id,prospect_id,consent_id,storage_key,sha256_hex,byte_size,detected_media_type,upload_status,scan_status',{id:job.demo_document_id,demo_workspace_id:job.demo_workspace_id});

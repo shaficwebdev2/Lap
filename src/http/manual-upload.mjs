@@ -51,7 +51,7 @@ export async function handleManualUpload({ request, env = process.env, adminClie
       userClient, adminClient, accessToken: tokenMatch[1], tenantId, requestId, authorizedUserId,
       files: [{ originalFilename: filename, declaredMediaType, bytes }],
     });
-    return { statusCode: 202, body: { accepted: true, eventId: result.inbound_event_id, attachmentIds: result.attachment_ids, jobCompleted: result.jobCompleted } };
+    return { statusCode: 202, body: { accepted: true, eventId: result.inbound_event_id, attachmentIds: result.attachment_ids, intakeQueued: result.intakeQueued === true } };
   } catch (error) {
     const code = error.code ?? error.message?.split(':')[0] ?? 'UPLOAD_FAILED';
     if (code === 'REQUEST_BODY_TOO_LARGE' || code === 'REQUEST_CONTENT_LENGTH_MISMATCH') { drainRequest(request); return { statusCode: 413, body: { error: 'PAYLOAD_TOO_LARGE' } }; }

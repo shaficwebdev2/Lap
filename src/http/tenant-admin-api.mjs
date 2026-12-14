@@ -250,7 +250,7 @@ export async function handleTenantAdminApi({ request, env = process.env, userCli
       const admin = await adminFactory(env);
       const member = await createTenantMember(userClient, admin, {
         tenantId: membersMatch[1], actorUserId: user.id, email: body.email,
-        password: body.password, makeCompanyAdmin: body.make_company_admin ?? false,
+        password: body.password, makeCompanyAdmin: body.make_company_admin ?? false, makeSupervisor: body.make_supervisor ?? false,
       });
       return response(201, { member });
     }

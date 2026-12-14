@@ -35,6 +35,7 @@ test('demo workspace has no tenant identity, deterministic isolated prefix and c
  assert.match(table,/storage_prefix = 'demos\/'\|\|id::text\|\|'\//);
  assert.match(migration,/create or replace function public\.platform_create_demo_workspace/i);
  assert.match(migration,/ACTIVE_PROSPECT_CONSENT_REQUIRED/);
+ assert.match(migration,/v_workspace\.legal_hold/);
  assert.match(migration,/p_expires_at>v_consent\.expires_at/);
 });
 

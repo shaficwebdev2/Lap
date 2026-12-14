@@ -23,7 +23,9 @@ test('processing request requires ready workspace, active consent and clean scan
 
 test('worker queue uses bounded SKIP LOCKED leases and rechecks scope at completion',()=>{
  assert.match(migration,/for update of j skip locked limit p_limit/i);
+ assert.match(migration,/not w\.legal_hold/);
  assert.match(migration,/p_lease_seconds not between 30 and 300/i);
+ assert.match(migration,/v_workspace\.legal_hold/);
  assert.match(migration,/platform_heartbeat_demo_processing_job/i);
  assert.match(migration,/DEMO_PROCESSING_SCOPE_REVOKED/);
  assert.match(migration,/platform_fail_demo_processing_job/i);

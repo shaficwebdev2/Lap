@@ -1,6 +1,6 @@
--- Read-only verification for the Phase 59–99 Supabase deployment.
+-- Read-only verification for the Phase 59–102 Supabase deployment.
 -- Phases 57 and 58 are already applied remotely under versions 20261212190201 and 20261212190251.
--- Run against logistics-automation-dev only after applying the six pending migrations.
+-- Run against logistics-automation-dev only after applying all eight pending migrations.
 
 with expected_tables(table_name) as (
   values
@@ -99,7 +99,9 @@ with expected_functions(function_name) as (
     ('platform_record_demo_release_evidence'),
     ('platform_demo_release_gate_status'),
     ('platform_reclaim_expired_demo_jobs'),
-    ('platform_expire_demo_workspaces')
+    ('platform_expire_demo_workspaces'),
+    ('review_create_tenant_member_v2'),
+    ('claim_attachment_ingest_jobs')
 )
 select
   'function' as check_type,
@@ -129,3 +131,31 @@ where (schemaname='public' and tablename like 'platform_demo_%')
      and concat_ws(' ',qual,with_check) ilike '%prospect-demo-documents%'
    )
 order by schemaname,tablename,policyname;
+
+
+-- Phase 101 permission and supervisor-role verification.
+with expected_role_permissions(role_code, permission_code, expected) as (
+  values
+    ('company_admin','shipments.review',true),
+    ('operations_manager','shipments.review',true),
+    ('document_officer','shipments.review',true),
+    ('reviewer_approver','shipments.review',true),
+    ('supervisor','shipments.review',true),
+    ('supervisor','validation.override_blocker',true),
+    ('company_admin','validation.override_blocker',false),
+    ('operations_manager','validation.override_blocker',false),
+    ('document_officer','validation.override_blocker',false),
+    ('reviewer_approver','validation.override_blocker',false)
+)
+select
+  'role_permission' as check_type,
+  e.role_code||'.'||e.permission_code as object_name,
+  case when p.code is null then 'MISSING_PERMISSION'
+       when (rp.role_id is not null) = e.expected then 'PASS'
+       else 'FAIL_ROLE_GRANT' end as status,
+  e.expected::text as expected_granted
+from expected_role_permissions e
+left join public.roles r on r.scope='tenant' and r.code=e.role_code
+left join public.permissions p on p.code=e.permission_code
+left join public.role_permissions rp on rp.role_id=r.id and rp.permission_code=e.permission_code
+order by e.role_code,e.permission_code;

@@ -1,6 +1,6 @@
 # Supabase migration status and safety notes
 
-**Current development-project status (12 December 2026):** the live project migration history is through Phase 58. Phase 57 and Phase 58 are recorded remotely as versions `20261212190201` and `20261212190251`; these remote version identifiers differ from the local source filenames (`20261212130000` and `20261212131600`). Do not blindly push or reapply the local Phase 57/58 files. Six active migrations for Phases 59–99 remain pending. Phase 46 invitation SQL remains archived and intentionally unapplied.
+**Current development-project status (12 December 2026):** the live project migration history is through Phase 58. Phase 57 and Phase 58 are recorded remotely as versions `20261212190201` and `20261212190251`; these remote version identifiers differ from the local source filenames (`20261212130000` and `20261212131600`). Do not blindly push or reapply the local Phase 57/58 files. Eight active migrations for Phases 59–99 and 101–102 remain pending. Phase 46 invitation SQL remains archived and intentionally unapplied.
 
 ## Applied after the recovered Phase 32 baseline
 
@@ -35,7 +35,7 @@ The connected project also records these later migrations as applied:
 
 The local source SQL files are retained for reproducible source history, but their timestamps differ from the remote versions. The remote migration list is authoritative for deployment sequencing. Do not use `migration repair` to disguise schema drift; compare the live schema and function definitions before any repair or replay.
 
-The six pending migrations are listed in `SUPABASE_REMOTE_DEPLOYMENT_RUNBOOK.md`. The remote database currently has no tenant or shipment business records. The four existing private Storage buckets were verified empty during the latest read-only check; recheck before deployment.
+The eight pending migrations are listed in `SUPABASE_REMOTE_DEPLOYMENT_RUNBOOK.md`. The remote database currently has no tenant or shipment business records. The four existing private Storage buckets were verified empty during the latest read-only check; recheck before deployment.
 
 ## Important fresh-install limitation
 
@@ -63,6 +63,13 @@ The migrations `20261212180000_phases_78_to_84_prospect_demo_foundation.sql`, `2
 
 ## Remote Supabase deployment — Phases 57–99
 
-A live-state inspection of `logistics-automation-dev` (`luwkgniqmyqrktjubdwi`) on 12 December 2026 found the remote migration history through Phase 58 (`20261212190251`). The Phase 57 and 58 migrations are already applied. The six migrations for Phases 59–99 remain pending in the order documented in `SUPABASE_REMOTE_DEPLOYMENT_RUNBOOK.md`. The `prospect-demo-documents` private Storage bucket is also absent; it is created by the Phase 78–84 migration. Existing shipment and format-sample buckets are already private and must remain so.
+A live-state inspection of `logistics-automation-dev` (`luwkgniqmyqrktjubdwi`) on 12 December 2026 found the remote migration history through Phase 58 (`20261212190251`). The Phase 57 and 58 migrations are already applied. Eight migrations for Phases 59–99 and 101–102 remain pending in the order documented in `SUPABASE_REMOTE_DEPLOYMENT_RUNBOOK.md`. The `prospect-demo-documents` private Storage bucket is also absent; it is created by the Phase 78–84 migration. Existing shipment and format-sample buckets are already private and must remain so.
 
 Use `SUPABASE_REMOTE_DEPLOYMENT_RUNBOOK.md` at the repository root for the exact migration order, safe CLI deployment procedure, required Auth/runtime settings and release boundaries. After deployment, run `supabase/verify_phases_57_99.sql` and confirm every expected object is present, the demo bucket is private, and service-role grants are correct. Do not use `supabase db reset` against the remote project. Do not mark migrations applied with `migration repair` unless the database schema has independently been verified to contain the exact migration effects.
+
+
+## Source repairs — Phases 101–102 (14 December 2026)
+
+- `20261214100000_phase_101_review_permission_and_supervisor_role.sql` adds the missing `shipments.review` permission, assigns it to operational tenant roles, creates the dedicated `supervisor` role with operations-manager permissions plus `validation.override_blocker`; company administrators do not receive blocker-override permission unless they are separately designated as a supervisor, and adds a service-role-only direct-account creation RPC that accepts the explicit role code.
+- `20261214101000_phase_102_manual_upload_worker_scan_handoff.sql` updates the attachment-ingest claim RPC so fully stored manual uploads are processed by the same worker scan, release and durable-receipt path as provider intake. Incomplete manual uploads remain unclaimable until all original attachments are stored.
+- Both migrations are source-only and have not been applied to the connected Supabase project. The remote migration history and actual schema must be rechecked before any deployment; take and verify the required backup first.

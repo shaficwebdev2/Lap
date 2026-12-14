@@ -408,7 +408,7 @@ begin
  if p_actor_user_id is null or not exists(select 1 from auth.users where id=p_actor_user_id) then raise exception 'PLATFORM_ACTOR_INVALID' using errcode='42501'; end if;
  select * into v_workspace from public.platform_demo_workspaces where id=p_demo_workspace_id for update;
  if not found then raise exception 'DEMO_WORKSPACE_NOT_FOUND' using errcode='P0002'; end if;
- if v_workspace.status not in ('provisioning','ready') or v_workspace.expires_at<=now() then raise exception 'DEMO_WORKSPACE_NOT_ACTIVE' using errcode='55000'; end if;
+ if v_workspace.status not in ('provisioning','ready') or v_workspace.expires_at<=now() or v_workspace.legal_hold then raise exception 'DEMO_WORKSPACE_NOT_ACTIVE' using errcode='55000'; end if;
  select * into v_consent from public.platform_prospect_consents where id=v_workspace.consent_id and prospect_id=v_workspace.prospect_id and status='active' and (expires_at is null or expires_at>now()) for update;
  if not found then raise exception 'ACTIVE_PROSPECT_CONSENT_REQUIRED' using errcode='55000'; end if;
  if not (array['receive','store','process','display','retain']::text[] <@ v_consent.permitted_scopes) then raise exception 'PROSPECT_CONSENT_REQUIRED_SCOPES_MISSING' using errcode='55000'; end if;

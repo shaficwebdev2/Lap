@@ -49,9 +49,9 @@ export async function acceptManualUpload({ userClient, adminClient, accessToken,
       return { bytes: files[index].bytes, declaredMediaType: files[index].declaredMediaType ?? null };
     },
   });
-  const { data: completed, error: completionError } = await adminClient.rpc('complete_manual_upload_intake', {
-    p_tenant_id: tenantId, p_event_id: result.inbound_event_id,
-  });
-  if (completionError || completed !== true) throw new Error(`MANUAL_UPLOAD_FINALIZATION_FAILED:${completionError?.code ?? 'NOT_CONFIRMED'}`);
-  return { ...result, jobCompleted: true };
+  // Do not finalize the attachment-ingest job here. The queued worker must
+  // verify the stored originals, perform the required malware scan, persist the
+  // durable intake receipts, materialize the document records, and only then
+  // complete the job. Marking it complete in this request bypasses those gates.
+  return { ...result, intakeQueued: true };
 }

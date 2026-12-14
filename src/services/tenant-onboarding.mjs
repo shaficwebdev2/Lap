@@ -100,17 +100,18 @@ export async function createTenantWithOwner(adminClient, { actorUserId, name, sl
   return { ...data, owner_email: ownerEmail, owner_account_created: true };
 }
 
-export async function createTenantMember(userClient, adminClient, { tenantId, actorUserId, email, password, makeCompanyAdmin = false }) {
+export async function createTenantMember(userClient, adminClient, { tenantId, actorUserId, email, password, makeCompanyAdmin = false, makeSupervisor = false }) {
   await requireTenantPermission(userClient, { tenantId, userId: actorUserId, permission: 'users.manage' });
-  if (typeof makeCompanyAdmin !== 'boolean') fail('INVALID_MEMBER_ROLE_SELECTION');
+  if (typeof makeCompanyAdmin !== 'boolean' || typeof makeSupervisor !== 'boolean' || (makeCompanyAdmin && makeSupervisor)) fail('INVALID_MEMBER_ROLE_SELECTION');
+  const roleCode = makeCompanyAdmin ? 'company_admin' : makeSupervisor ? 'supervisor' : 'operations_manager';
   const memberEmail = normalizedEmail(email);
   const memberPassword = validatePassword(password);
   const member = await createAuthAccount(adminClient, memberEmail, memberPassword);
-  const { data, error } = await adminClient.rpc('review_create_tenant_member', {
+  const { data, error } = await adminClient.rpc('review_create_tenant_member_v2', {
     p_tenant_id: tenantId,
     p_actor_user_id: actorUserId,
     p_new_user_id: member.id,
-    p_make_company_admin: makeCompanyAdmin,
+    p_role_code: roleCode,
   });
   if (error) {
     const cleaned = await cleanupUnlinkedAuthAccount(adminClient, member.id);

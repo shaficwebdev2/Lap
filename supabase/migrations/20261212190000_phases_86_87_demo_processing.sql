@@ -60,7 +60,7 @@ begin
  if p_actor_user_id is null or not exists(select 1 from auth.users where id=p_actor_user_id) then raise exception 'PLATFORM_ACTOR_INVALID' using errcode='42501'; end if;
  select * into v_workspace from public.platform_demo_workspaces where id=p_demo_workspace_id for update;
  if not found then raise exception 'DEMO_WORKSPACE_NOT_FOUND' using errcode='P0002'; end if;
- if v_workspace.status<>'ready' or v_workspace.expires_at<=now() then raise exception 'DEMO_WORKSPACE_NOT_READY' using errcode='55000'; end if;
+ if v_workspace.status<>'ready' or v_workspace.expires_at<=now() or v_workspace.legal_hold then raise exception 'DEMO_WORKSPACE_NOT_READY' using errcode='55000'; end if;
  select * into v_consent from public.platform_prospect_consents where id=v_workspace.consent_id and prospect_id=v_workspace.prospect_id and status='active' and (expires_at is null or expires_at>now()) for update;
  if not found then raise exception 'ACTIVE_PROSPECT_CONSENT_REQUIRED' using errcode='55000'; end if;
  if not (array['receive','store','process','display','retain']::text[] <@ v_consent.permitted_scopes) then raise exception 'PROSPECT_CONSENT_REQUIRED_SCOPES_MISSING' using errcode='55000'; end if;
@@ -88,7 +88,7 @@ begin
  return query
  with candidates as (
   select j.id from public.platform_demo_processing_jobs j
-  join public.platform_demo_workspaces w on w.id=j.demo_workspace_id and w.status='ready' and w.expires_at>now()
+  join public.platform_demo_workspaces w on w.id=j.demo_workspace_id and w.status='ready' and not w.legal_hold and w.expires_at>now()
   join public.platform_prospect_consents c on c.id=w.consent_id and c.status='active' and (c.expires_at is null or c.expires_at>now()) and array['receive','store','process','display','retain']::text[] <@ c.permitted_scopes
   join public.platform_demo_documents d on d.id=j.demo_document_id and d.upload_status='clean' and d.scan_status='clean'
   where j.status in ('queued','retry_wait') and j.available_at<=now() and j.attempts<j.max_attempts
@@ -106,7 +106,8 @@ declare v_count integer;
 begin
  if p_lease_seconds not between 30 and 300 then raise exception 'INVALID_DEMO_WORKER_LEASE' using errcode='22023'; end if;
  update public.platform_demo_processing_jobs set lease_expires_at=now()+make_interval(secs=>p_lease_seconds),updated_at=now()
- where id=p_job_id and status='leased' and lease_owner=p_worker_id and lease_expires_at>now();get diagnostics v_count=row_count;return v_count=1;
+ where id=p_job_id and status='leased' and lease_owner=p_worker_id and lease_expires_at>now()
+ and exists(select 1 from public.platform_demo_processing_jobs j join public.platform_demo_workspaces w on w.id=j.demo_workspace_id where j.id=p_job_id and w.status='ready' and not w.legal_hold and w.expires_at>now());get diagnostics v_count=row_count;return v_count=1;
 end;
 $function$;
 
@@ -116,6 +117,7 @@ declare v_job public.platform_demo_processing_jobs%rowtype;v_count integer;
 begin
  select * into v_job from public.platform_demo_processing_jobs where id=p_job_id for update;
  if not found or v_job.status<>'leased' or v_job.lease_owner<>p_worker_id or v_job.lease_expires_at<=now() then return false; end if;
+ if not exists(select 1 from public.platform_demo_workspaces w where w.id=v_job.demo_workspace_id and w.status='ready' and not w.legal_hold and w.expires_at>now()) then return false; end if;
  update public.platform_demo_processing_runs set status='running',started_at=coalesce(started_at,now()),updated_at=now() where job_id=p_job_id and status='queued';
  get diagnostics v_count=row_count;return v_count=1;
 end;
@@ -131,7 +133,7 @@ begin
  select * into v_job from public.platform_demo_processing_jobs where id=p_job_id for update;
  if not found or v_job.status<>'leased' or v_job.lease_owner<>p_worker_id or v_job.lease_expires_at<=now() then return false; end if;
  select * into v_run from public.platform_demo_processing_runs where job_id=p_job_id for update;
- if not found or not exists(select 1 from public.platform_demo_workspaces w join public.platform_prospect_consents c on c.id=w.consent_id join public.platform_demo_documents d on d.id=v_job.demo_document_id where w.id=v_job.demo_workspace_id and w.status='ready' and w.expires_at>now() and c.status='active' and (c.expires_at is null or c.expires_at>now()) and array['receive','store','process','display','retain']::text[] <@ c.permitted_scopes and d.upload_status='clean' and d.scan_status='clean' and d.sha256_hex=v_run.source_sha256_hex) then raise exception 'DEMO_PROCESSING_SCOPE_REVOKED' using errcode='55000'; end if;
+ if not found or not exists(select 1 from public.platform_demo_workspaces w join public.platform_prospect_consents c on c.id=w.consent_id join public.platform_demo_documents d on d.id=v_job.demo_document_id where w.id=v_job.demo_workspace_id and w.status='ready' and not w.legal_hold and w.expires_at>now() and c.status='active' and (c.expires_at is null or c.expires_at>now()) and array['receive','store','process','display','retain']::text[] <@ c.permitted_scopes and d.upload_status='clean' and d.scan_status='clean' and d.sha256_hex=v_run.source_sha256_hex) then raise exception 'DEMO_PROCESSING_SCOPE_REVOKED' using errcode='55000'; end if;
  if p_run_status not in ('needs_review','succeeded','failed') then raise exception 'INVALID_DEMO_RUN_STATUS' using errcode='22023'; end if;
  update public.platform_demo_processing_runs set status=p_run_status,document_type=p_document_type,classification_confidence=p_classification_confidence,
   language_status=p_language_status,raw_text_sha256_hex=p_raw_text_sha256_hex,ocr_engine=p_ocr_engine,ocr_engine_version=p_ocr_engine_version,
