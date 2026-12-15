@@ -1,0 +1,2 @@
+function fail(code){const e=new Error(code);e.code=code;throw e;}
+export async function dispatchDueMissingInformationReminders(adminClient,{limit=50}={}){if(!Number.isInteger(limit)||limit<1||limit>200)fail('INVALID_REMINDER_BATCH_LIMIT');const {data,error}=await adminClient.rpc('dispatch_due_missing_information_reminders',{p_limit:limit});if(error||!Number.isInteger(data))fail('REMINDER_DISPATCH_FAILED');return {enqueued:data};}
