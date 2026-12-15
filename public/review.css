@@ -327,3 +327,137 @@ input[readonly]{background:#f5f7fa;color:#52647c}
 }
 @media(max-width:360px){main{width:calc(100% - 14px)}.topbar-brand img{width:32px;height:32px}.topbar-brand{gap:7px}.topbar h1{font-size:15px}.identity{font-size:9px}.review-summary-strip strong{font-size:15px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.company-navigation button,button{transition:none!important}}
+
+/* Phase 143 — corrective company application shell.
+   Phase 142 source had a horizontal company navigation at desktop widths.
+   This keeps the existing navigation buttons and JS contracts, but gives
+   the company workspace the persistent app rail already used by /admin. */
+@media (min-width: 1101px) {
+  main {
+    width: calc(100% - 36px);
+    max-width: 1800px;
+    margin: 16px auto 36px;
+  }
+
+  #company-navigation {
+    position: fixed;
+    z-index: 30;
+    inset: 92px auto 18px 18px;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 5px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 13px 10px;
+    margin: 0;
+    border: 1px solid #dce5f0;
+    border-radius: 15px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafd 100%);
+    box-shadow: 0 10px 30px rgba(16, 43, 85, .08);
+    scrollbar-width: thin;
+  }
+
+  #company-navigation::before {
+    content: "COMPANY WORKSPACE";
+    display: block;
+    flex: 0 0 auto;
+    padding: 7px 10px 12px;
+    color: #74849a;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .14em;
+  }
+
+  #company-navigation button {
+    flex: 0 0 auto;
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #405572;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.35;
+    text-align: left;
+    white-space: normal;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+
+  #company-navigation button:hover {
+    background: #eef3fa;
+    color: #173f78;
+  }
+
+  #company-navigation button.active,
+  #company-navigation button[aria-current="page"] {
+    border-color: #d7e3f3;
+    background: #eaf2fc;
+    color: #173f78;
+    box-shadow: inset 3px 0 #356bb2;
+  }
+
+  #toolbar-tools {
+    margin: 0 0 14px 244px;
+    border-color: #dce5f0;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 5px 18px rgba(16, 43, 85, .045);
+  }
+
+  #company-navigation ~ * {
+    margin-left: 244px;
+  }
+
+  #company-navigation ~ .company-view {
+    margin-top: 0;
+  }
+
+  #workspace-grid {
+    align-items: start;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  #company-navigation {
+    position: sticky;
+    top: 76px;
+    z-index: 24;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 7px;
+    margin: 10px 0 14px;
+    border: 1px solid #dce5f0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 5px 16px rgba(16, 43, 85, .07);
+    scrollbar-width: thin;
+  }
+
+  #company-navigation button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1101px) and (max-height: 680px) {
+  #company-navigation {
+    inset-block: 84px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #company-navigation button {
+    transition: none;
+  }
+}
