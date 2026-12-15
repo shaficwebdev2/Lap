@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+
+const root = new URL('../', import.meta.url);
+const read = file => readFile(new URL(file, root), 'utf8');
+
+test('dedicated platform admin app has independent document, stylesheet and script routes', async () => {
+  const server = await read('src/server.mjs');
+  assert.match(server, /'\/admin': \['public\/admin\.html', 'text\/html; charset=utf-8'\]/);
+  assert.match(server, /'\/admin\.js': \['public\/admin\.js', 'text\/javascript; charset=utf-8'\]/);
+  assert.match(server, /'\/admin\.css': \['public\/admin\.css', 'text\/css; charset=utf-8'\]/);
+});
+
+test('admin app requires Supabase sign-in and server-side platform allowlist authorization', async () => {
+  const html = await read('public/admin.html');
+  const js = await read('public/admin.js');
+  assert.match(html, /id="login-form"/);
+  assert.match(js, /auth\/v1\/token\?grant_type=password/);
+  assert.match(js, /api\('\/api\/v1\/platform\/control\/me'\)/);
+  assert.match(js, /if\(!me\.role\)/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage/);
+});
+
+test('admin app exposes distinct application modules and settings pages', async () => {
+  const html = await read('public/admin.html');
+  for (const page of ['overview','companies','prospects','demos','processing','integrations','outputs','reports','access','audit','settings']) {
+    assert.match(html, new RegExp(`id="page-${page}"`), page);
+    assert.match(html, new RegExp(`data-page="${page}"`), `${page} navigation`);
+  }
+});
+
+test('admin company onboarding and prospect creation call existing platform APIs', async () => {
+  const js = await read('public/admin.js');
+  assert.match(js, /api\('\/api\/v1\/platform\/tenants',\{method:'POST'/);
+  assert.match(js, /api\('\/api\/v1\/platform\/prospects',\{method:'POST'/);
+  assert.match(js, /\/api\/v1\/platform\/tenants\/\$\{t\.id\}\/status/);
+});
+
+test('admin interface clearly labels operational capabilities that are not yet connected', async () => {
+  const html = await read('public/admin.html');
+  assert.match(html, /Worker execution is not verified by this console/);
+  assert.match(html, /No paid worker is provisioned by this page/);
+  assert.match(html, /id="processing-job-counts"/);
+  assert.match(html, /malware scanning/);
+  assert.match(html, /Aggregated from existing tenant, prospect and demo audit streams/);
+  assert.match(html, /Audited platform policy settings/);
+  assert.match(html, /Protected infrastructure settings stay server-managed/);
+});
+
+test('admin workspaces expose company configuration, onboarding, CRM consent, demo and output workflows', async () => {
+  const html = await read('public/admin.html');
+  const js = await read('public/admin.js');
+  for (const id of ['company-workspace','prospect-workspace','demo-workspace','prospect-consent-dialog','settings-inventory','platform-audit-events','platform-metrics']) assert.match(html, new RegExp(`id="${id}"`));
+  for (const endpoint of ['/company-configuration','/format-onboarding','/output-profiles','/consent','/demo-workspaces/','/lifecycle','/api/v1/platform/audit','/api/v1/platform/metrics','/api/v1/platform/diagnostics']) assert.ok(js.includes(endpoint), endpoint);
+  assert.match(js, /consent_text_snapshot:\$\('consent-snapshot'\)\.value\.trim\(\)/);
+  assert.match(js, /if\(!me\.role\)/);
+});

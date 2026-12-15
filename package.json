@@ -1,0 +1,27 @@
+{
+  "name": "logistics-automation-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Accuracy-first multi-tenant shipment document automation platform",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check-source.mjs",
+    "start": "node src/server.mjs",
+    "start:api": "node src/server.mjs",
+    "start:worker": "node src/worker.mjs",
+    "test:dataset:bol": "node scripts/verify-bol-dataset.mjs",
+    "test:dataset:invoice": "node scripts/verify-invoice-dataset.mjs",
+    "test:dataset:packing-list": "node scripts/verify-packing-list-dataset.mjs",
+    "test:dataset:manifest": "node scripts/verify-cargo-manifest-dataset.mjs",
+    "test:dataset:delivery-order": "node scripts/verify-delivery-order-dataset.mjs",
+    "test:dataset:certificate-of-origin": "node scripts/verify-certificate-of-origin-dataset.mjs",
+    "release:preflight": "node scripts/release-preflight.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.57.0"
+  }
+}
