@@ -59,6 +59,7 @@ const server = createServer(async (req, res) => {
       '/brand-wordmark.svg': ['public/brand-wordmark.svg', 'image/svg+xml'],
       '/icons/icon-192.png': ['public/icons/icon-192.png', 'image/png'],
       '/icons/icon-512.png': ['public/icons/icon-512.png', 'image/png'],
+      '/icons/icon-maskable-512.png': ['public/icons/icon-maskable-512.png', 'image/png'],
       '/review': ['public/review.html', 'text/html; charset=utf-8'],
       '/review.js': ['public/review.js', 'text/javascript; charset=utf-8'],
       '/review.css': ['public/review.css', 'text/css; charset=utf-8'],

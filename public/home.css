@@ -10,3 +10,6 @@ body{background:var(--lap-canvas);color:var(--lap-ink)}.choice{border-color:var(
 .install,.choice{min-height:44px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:360px){.shell{padding-inline:12px}.brand{width:min(300px,62vw)}.hero h1{font-size:clamp(1.8rem,9vw,2.3rem)}.choice{padding:19px;min-height:190px}}
+
+/* Phase 144 — safe PWA installation guidance and connection state */
+.install-wrap{display:flex;justify-content:flex-end}.install[hidden],.install-help[hidden]{display:none}.install-help{max-width:760px;margin:18px auto;padding:18px 20px;border:1px solid var(--lap-line);border-radius:16px;background:#fff;box-shadow:var(--lap-shadow);color:var(--lap-ink)}.install-help h2{font-size:1.05rem;margin:0 0 8px}.install-help p{margin:7px 0;color:var(--lap-muted)}.connection-status{min-height:1.5em;text-align:center;color:var(--lap-muted);font-size:.88rem;margin:12px auto}.connection-status[data-state="offline"]{color:#8b4b12;font-weight:650}.install:focus-visible{outline:3px solid var(--lap-gold);outline-offset:3px}@media(max-width:480px){.install-help{padding:15px;margin:14px 0}.install{min-height:44px}}
