@@ -1,0 +1,7 @@
+CLAMAV_HOST configured: no
+xmllint available in this build container: no
+Supabase CLI available: no
+Docker available: no
+@supabase/supabase-js installed in this build container: no
+package-lock.json present: no (generation failed due unavailable registry/cache)
+Authenticated browser E2E available: no

@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Lap Logistics Operations",
+  "short_name": "Lap",
+  "description": "Secure logistics operations for shipment intake, document review, validation and controlled outputs.",
+  "lang": "en",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f4f8ff",
+  "theme_color": "#102b55",
+  "categories": ["business", "productivity"],
+  "shortcuts": [
+    {"name": "Company workspace", "short_name": "Workspace", "url": "/review", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}
+  ],
+  "icons": [
+    {"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
