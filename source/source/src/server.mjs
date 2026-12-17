@@ -59,9 +59,14 @@ const server = createServer(async (req, res) => {
       '/home.js': ['public/home.js', 'text/javascript; charset=utf-8'],
       '/brand-mark.svg': ['public/brand-mark.svg', 'image/svg+xml'],
       '/brand-wordmark.svg': ['public/brand-wordmark.svg', 'image/svg+xml'],
+      '/brand/lap-logo.webp': ['public/brand/lap-logo.webp', 'image/webp'],
+      '/brand/lap-emblem.webp': ['public/brand/lap-emblem.webp', 'image/webp'],
+      '/favicon.ico': ['public/favicon.ico', 'image/x-icon'],
       '/icons/icon-192.png': ['public/icons/icon-192.png', 'image/png'],
       '/icons/icon-512.png': ['public/icons/icon-512.png', 'image/png'],
       '/icons/icon-maskable-512.png': ['public/icons/icon-maskable-512.png', 'image/png'],
+      '/icons/apple-touch-icon.png': ['public/icons/apple-touch-icon.png', 'image/png'],
+      '/icons/favicon-32.png': ['public/icons/favicon-32.png', 'image/png'],
       '/review': ['public/review.html', 'text/html; charset=utf-8'],
       '/review.js': ['public/review.js', 'text/javascript; charset=utf-8'],
       '/review.css': ['public/review.css', 'text/css; charset=utf-8'],
@@ -72,7 +77,7 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' && staticFiles[url.pathname]) {
       const [file, contentType] = staticFiles[url.pathname];
       const bytes = await readFile(new URL(`../${file}`, import.meta.url));
-      const cacheControl = url.pathname === '/sw.js' || url.pathname === '/manifest.webmanifest' ? 'no-cache' : (url.pathname.startsWith('/icons/') || url.pathname.endsWith('.svg') ? 'public, max-age=86400' : 'no-cache');
+      const cacheControl = url.pathname === '/sw.js' || url.pathname === '/manifest.webmanifest' ? 'no-cache' : (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/') || url.pathname === '/favicon.ico' || url.pathname.endsWith('.svg') ? 'public, max-age=86400' : 'no-cache');
       res.writeHead(200, { 'content-type': contentType, 'cache-control': cacheControl, 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.supabase.co data:; connect-src 'self' https://*.supabase.co; frame-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" });
       res.end(bytes);
       return;

@@ -461,3 +461,6 @@ input[readonly]{background:#f5f7fa;color:#52647c}
     transition: none;
   }
 }
+
+/* Brand — login shows the full LAP lockup */
+.login-brand{justify-content:center}.login-brand img{width:150px;height:auto;border-radius:0}

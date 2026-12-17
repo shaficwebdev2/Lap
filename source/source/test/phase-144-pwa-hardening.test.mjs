@@ -48,7 +48,7 @@ test('install precaches only the public Lap shell', async () => {
   let waited;
   h.listeners.install({ waitUntil: promise => { waited = promise; } });
   await waited;
-  const keys = [...h.store.get('lap-pwa-shell-v2').keys()];
+  const keys = [...h.store.get('lap-pwa-shell-v3').keys()];
   assert.ok(keys.includes('/'));
   assert.ok(keys.includes('/offline.html'));
   assert.ok(keys.includes('/icons/icon-maskable-512.png'));
@@ -66,18 +66,18 @@ test('private routes are network-only and never intercepted for subresources', a
 
 test('offline private navigation shows public offline notice without caching private content', async () => {
   const h = await createWorkerHarness();
-  const cache = await h.cacheApi.open('lap-pwa-shell-v2');
+  const cache = await h.cacheApi.open('lap-pwa-shell-v3');
   await cache.put('/offline.html', new Response('offline-notice'));
   h.context.fetch = async () => { throw new Error('offline'); };
   let result;
   h.listeners.fetch({ request: { method: 'GET', url: 'https://lap.test/review', mode: 'navigate' }, respondWith: promise => { result = promise; } });
   assert.equal(await (await result).text(), 'offline-notice');
-  assert.deepEqual([...h.store.get('lap-pwa-shell-v2').keys()], ['/offline.html']);
+  assert.deepEqual([...h.store.get('lap-pwa-shell-v3').keys()], ['/offline.html']);
 });
 
 test('root navigation uses only the Lap-owned cache as offline fallback', async () => {
   const h = await createWorkerHarness();
-  const own = await h.cacheApi.open('lap-pwa-shell-v2');
+  const own = await h.cacheApi.open('lap-pwa-shell-v3');
   await own.put('/', new Response('lap-root'));
   await h.cacheApi.open('foreign-cache').then(cache => cache.put('/', new Response('foreign-root')));
   h.context.fetch = async () => { throw new Error('offline'); };

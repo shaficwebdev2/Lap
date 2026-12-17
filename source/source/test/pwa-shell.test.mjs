@@ -48,7 +48,7 @@ test('Lap brand assets and workspace identity are consistent across public and p
   assert.match(landing, /<title>Lap \| Logistics Operations<\/title>/);
   assert.match(landing, /alt="Lap logistics operations"/);
   assert.match(review, /LAP WORKSPACE/);
-  assert.match(review, /src="\/brand-mark\.svg"/);
+  assert.match(review, /src="\/brand\/lap-emblem\.webp"/);
   assert.match(admin, /LAP · PRIVATE CONTROL PLANE/);
   assert.match(admin, /Private Lap platform administration/);
   assert.doesNotMatch(landing, /Logistics Automation/);
@@ -71,4 +71,58 @@ test('Lap design tokens are present across company, landing and private admin in
   const maskable = await readFile(new URL('../public/icons/icon-maskable-512.png', import.meta.url));
   assert.equal(maskable.readUInt32BE(16), 512);
   assert.equal(maskable.readUInt32BE(20), 512);
+});
+
+
+test('supplied LAP artwork is wired in: lockup, emblem, PWA icons and favicons', async () => {
+  const landing = await read('../public/index.html');
+  const review = await read('../public/review.html');
+  const admin = await read('../public/admin.html');
+  const offline = await read('../public/offline.html');
+  assert.match(landing, /src="\/brand\/lap-logo\.webp"/);
+  assert.match(landing, /rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png"/);
+  assert.match(review, /src="\/brand\/lap-logo\.webp"/);
+  assert.match(admin, /src="\/brand\/lap-emblem\.webp"/);
+  assert.match(offline, /src="\/brand\/lap-emblem\.webp"/);
+  for (const [name, html] of Object.entries({ landing, review, admin, offline })) {
+    assert.match(html, /rel="icon" href="\/favicon\.ico"/, `${name} should declare a favicon`);
+    assert.doesNotMatch(html, /brand-mark\.svg|brand-wordmark\.svg/, `${name} should no longer use the old SVG marks`);
+  }
+});
+
+test('brand and icon files have the expected formats and sizes', async () => {
+  const bytes = path => readFile(new URL(path, import.meta.url));
+  const png = async (path, size) => {
+    const b = await bytes(path);
+    assert.equal(b.subarray(1, 4).toString(), 'PNG', `${path} is not a PNG`);
+    assert.equal(b.readUInt32BE(16), size, `${path} width`);
+    assert.equal(b.readUInt32BE(20), size, `${path} height`);
+  };
+  await png('../public/icons/icon-192.png', 192);
+  await png('../public/icons/icon-512.png', 512);
+  await png('../public/icons/icon-maskable-512.png', 512);
+  await png('../public/icons/apple-touch-icon.png', 180);
+  await png('../public/icons/favicon-32.png', 32);
+  for (const path of ['../public/brand/lap-logo.webp', '../public/brand/lap-emblem.webp']) {
+    const b = await bytes(path);
+    assert.equal(b.subarray(0, 4).toString(), 'RIFF', `${path} is not RIFF`);
+    assert.equal(b.subarray(8, 12).toString(), 'WEBP', `${path} is not WebP`);
+    assert.ok(b.length < 150_000, `${path} should stay light for mobile data`);
+  }
+  const ico = await bytes('../public/favicon.ico');
+  assert.equal(ico.readUInt16LE(0), 0);
+  assert.equal(ico.readUInt16LE(2), 1);
+});
+
+test('every service-worker shell asset and every page-referenced brand asset has a server route', async () => {
+  const server = await read('../src/server.mjs');
+  const worker = await read('../public/sw.js');
+  const shell = JSON.parse(worker.match(/const SHELL = (\[[^\]]*\])/)[1].replaceAll("'", '"'));
+  for (const path of shell) assert.ok(server.includes(`'${path}':`), `${path} is precached but not served`);
+  for (const file of ['index.html', 'review.html', 'admin.html', 'offline.html']) {
+    const html = await read(`../public/${file}`);
+    for (const [, path] of html.matchAll(/(?:src|href)="(\/(?:brand|icons)\/[^"]+|\/favicon\.ico)"/g)) {
+      assert.ok(server.includes(`'${path}':`), `${file} references ${path} but the server does not serve it`);
+    }
+  }
 });
