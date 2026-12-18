@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-labelledby="title"><title id="title">Logistics Automation</title><image href="/brand-mark.svg" x="0" y="0" width="150" height="150"/><text x="180" y="76" font-family="Arial,sans-serif" font-size="58" font-weight="700" fill="#102b55">Logistics</text><text x="180" y="133" font-family="Arial,sans-serif" font-size="58" font-weight="700" fill="#102b55">Automation</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 150" role="img" aria-labelledby="title desc">
+<title id="title">Lap</title><desc id="desc">Lap logistics operations platform.</desc>
+<svg x="0" y="0" width="140" height="140" viewBox="0 0 512 512">
+<defs><linearGradient id="lap-mark-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173f78"/><stop offset="1" stop-color="#0b2448"/></linearGradient><linearGradient id="lap-mark-route" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8dc4ff"/><stop offset="1" stop-color="#4c91e8"/></linearGradient></defs>
+<rect width="512" height="512" rx="116" fill="url(#lap-mark-bg)"/>
+<path d="M142 112v216c0 35 19 54 54 54h178" fill="none" stroke="url(#lap-mark-route)" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M322 316l58 66-58 66" fill="none" stroke="#f4c95d" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="142" cy="112" r="27" fill="#f4c95d" stroke="#fff" stroke-width="10"/><circle cx="374" cy="382" r="17" fill="#fff"/>
+</svg>
+<text x="166" y="101" font-family="Inter,Arial,sans-serif" font-size="100" font-weight="800" letter-spacing="-5" fill="#102b55">Lap</text>
+<path d="M171 119h202" stroke="#e2b84c" stroke-width="5" stroke-linecap="round"/>
+</svg>

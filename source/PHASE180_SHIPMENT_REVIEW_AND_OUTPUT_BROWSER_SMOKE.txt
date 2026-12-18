@@ -1,0 +1,14 @@
+SHIPMENT_REVIEW_AND_OUTPUT_BROWSER_PASS
+- Opened an operational shipment from the company shipment register.
+- Loaded original-document metadata, extracted field, confidence/evidence and review controls.
+- Corrected a field with a reason; request carried `expected_revision: 1` and the updated canonical value.
+- Confirmed the server response advanced the shipment revision to 2 and the UI reloaded the new revision.
+- Ran validation and observed the ready-for-approval result.
+- Confirmed the shipment using the explicit approval dialog; one approval request was sent.
+- Generated CSV output from the approved shipment.
+- Started ASYCUDA XML generation using message type `awmds` and profile key `default`.
+- Confirmed the XML generation request was separate from any customs submission; the UI explicitly states nothing is submitted to ASYCUDA automatically.
+- Generated output records appeared in the shipment review workspace.
+- No uncaught page-level JavaScript errors.
+
+Scope: mocked shipment, document, validation, approval, output and API responses. This does not validate real OCR data, real revision/approval transactions, active customer profile/XSD validation, real generated artifacts, or customs acceptance.

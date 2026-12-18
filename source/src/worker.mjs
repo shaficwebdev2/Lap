@@ -10,6 +10,7 @@ import { runNotificationOutboxBatch } from './services/notification-outbox-worke
 import { runMemberAccountActionRecoveryBatch } from './services/member-account-recovery.mjs';
 import { dispatchDueMissingInformationReminders } from './services/reminder-scheduler.mjs';
 import { createClamAvScanner } from './providers/clamav-scanner.mjs';
+import { persistWorkerHeartbeat, workerOperationalStatus } from './services/worker-heartbeat.mjs';
 
 const adminClient = createSupabaseAdmin();
 const workerId = `${process.env.WORKER_ID ?? 'logistics-worker'}-${randomUUID()}`;
@@ -21,10 +22,22 @@ let lastEmailSubscriptionMaintenanceAt = 0;
 let emailSubscriptionOffset = 0;
 let lastMemberAccountRecoveryAt = 0;
 let lastReminderDispatchAt = 0;
+let heartbeatTimer = null;
+let heartbeatFailureLogged = false;
+
+async function writeWorkerHeartbeat(status = 'healthy') {
+  const scannerConfigured = Boolean(fileScanner);
+  const ocrConfigured = Boolean(ocrProvider);
+  await persistWorkerHeartbeat(adminClient, { workerId, status: workerOperationalStatus({ status, scannerConfigured, ocrConfigured, requireSecurityScan: process.env.REQUIRE_DOCUMENT_SECURITY_SCAN !== 'false' }), capabilities: { intake: true, document_processing: true, notification_delivery: true, account_recovery: true, scanner_configured: scannerConfigured, ocr_configured: ocrConfigured, demo_processing_enabled: process.env.ENABLE_DEMO_PROCESSING === 'true' } });
+  heartbeatFailureLogged = false;
+}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function main() {
+  try { await writeWorkerHeartbeat('starting'); } catch { process.stderr.write(`${JSON.stringify({ event: 'worker_heartbeat_unavailable', code: 'WORKER_HEARTBEAT_WRITE_FAILED' })}\n`); }
+  heartbeatTimer = setInterval(() => { writeWorkerHeartbeat('healthy').catch(() => { if (!heartbeatFailureLogged) { heartbeatFailureLogged = true; process.stderr.write(`${JSON.stringify({ event: 'worker_heartbeat_unavailable', code: 'WORKER_HEARTBEAT_WRITE_FAILED' })}\n`); } }); }, 30000);
+  heartbeatTimer.unref?.();
   while (!stopping) {
     try {
       let emailSubscriptions = null;
@@ -69,7 +82,7 @@ async function main() {
   }
 }
 
-function shutdown() { stopping = true; }
+function shutdown() { stopping = true; if (heartbeatTimer) clearInterval(heartbeatTimer); writeWorkerHeartbeat('stopped').catch(() => {}); }
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
 main().catch(() => { process.exitCode = 1; });

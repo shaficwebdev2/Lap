@@ -1,0 +1,9 @@
+MISSING_INFORMATION_AND_EXCEPTION_WORKFLOW_BROWSER_PASS
+- Opened a shipment and recorded a specific missing-information request.
+- Shipment moved to held state after the request.
+- With no outbound notification route configured, UI reported the shipment held and request retained in the outbox rather than claiming delivery.
+- Created a high-severity missing-document operational exception with a reason code and description.
+- Transitioned the exception to assigned with a reason and active employee ID.
+- No uncaught page-level JavaScript errors.
+
+Scope: mocked API responses; no actual email/WhatsApp delivery or live exception audit persistence was verified.

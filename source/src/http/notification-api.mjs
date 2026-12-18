@@ -1,4 +1,5 @@
 import { authenticateReviewRequest } from '../services/review-workspace.mjs';
+import { isPlatformAdmin } from '../services/platform-admin-access.mjs';
 import { getTenantNotificationRoute, saveTenantNotificationRoute, getTenantNotificationReminderPolicy, saveTenantNotificationReminderPolicy } from '../services/notification-settings.mjs';
 const UUID='[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
 const ROUTE=new RegExp(`^/api/v1/tenants/(${UUID})/notification-route$`);
@@ -14,8 +15,8 @@ export async function handleNotificationApi({request,env=process.env,userClientF
  const uf=userClientFactory??(async(t,e)=>(await import('../infra/supabase-user.mjs')).createSupabaseUserClient(t,e));
  const af=adminClientFactory??(async(e)=>(await import('../infra/supabase-admin.mjs')).createSupabaseAdmin(e));
  let userClient,user;try{userClient=await uf(token,env);user=await authenticateReviewRequest(userClient,token);}catch{drain(request);return response(401,{error:'AUTHENTICATION_FAILED'});}
- try{const admin=await af(env);const tenantId=(match??reminderMatch)[1];if(request.method==='GET'){drain(request);return match?response(200,{route:await getTenantNotificationRoute(userClient,admin,{tenantId,userId:user.id})}):response(200,{policy:await getTenantNotificationReminderPolicy(userClient,admin,{tenantId,userId:user.id})});}
-  if(request.method==='PUT'){if(request.headers['content-type']?.split(';')[0]?.trim().toLowerCase()!=='application/json'){drain(request);return response(415,{error:'JSON_CONTENT_TYPE_REQUIRED'});}const body=await readJson(request);return match?response(200,{route:await saveTenantNotificationRoute(userClient,admin,{tenantId,userId:user.id,route:body.route,env})}):response(200,{policy:await saveTenantNotificationReminderPolicy(userClient,admin,{tenantId,userId:user.id,policy:body.policy})});}
+ try{const admin=await af(env);const tenantId=(match??reminderMatch)[1];if(request.method==='GET'){drain(request);if(match){const route=await getTenantNotificationRoute(userClient,admin,{tenantId,userId:user.id});return response(200,{route:route?{enabled:route.enabled===true,channel:route.channel}:null});}return response(200,{policy:await getTenantNotificationReminderPolicy(userClient,admin,{tenantId,userId:user.id})});}
+  if(request.method==='PUT'){if(!(await isPlatformAdmin(user.id,env,adminClientFactory))){drain(request);return response(403,{error:'PLATFORM_ADMIN_ACCESS_REQUIRED'});}if(request.headers['content-type']?.split(';')[0]?.trim().toLowerCase()!=='application/json'){drain(request);return response(415,{error:'JSON_CONTENT_TYPE_REQUIRED'});}const body=await readJson(request);return match?response(200,{route:await saveTenantNotificationRoute(userClient,admin,{tenantId,userId:user.id,route:body.route,env,platformAdminAuthorized:true})}):response(200,{policy:await saveTenantNotificationReminderPolicy(userClient,admin,{tenantId,userId:user.id,policy:body.policy,platformAdminAuthorized:true})});}
   drain(request);return response(405,{error:'METHOD_NOT_ALLOWED'});
  }catch(error){drain(request);const code=error.code??error.message??'NOTIFICATION_ROUTE_FAILED';return response(status(code),{error:String(code).split(':')[0]});}
 }

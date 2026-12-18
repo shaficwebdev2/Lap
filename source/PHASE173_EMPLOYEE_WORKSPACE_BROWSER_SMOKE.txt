@@ -1,0 +1,1 @@
+COMPANY_EMPLOYEE_PERMISSION_UI_BROWSER_PASS; operational workspace visible; company-admin and platform-config controls hidden; sign-out returned to login

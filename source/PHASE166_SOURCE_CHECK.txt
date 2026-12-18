@@ -1,0 +1,5 @@
+
+> logistics-automation-platform@0.1.0 check
+> node scripts/check-source.mjs
+
+Syntax checked 261 JavaScript files; 0 failed.

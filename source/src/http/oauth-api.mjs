@@ -1,4 +1,5 @@
 import { authenticateReviewRequest } from '../services/review-workspace.mjs';
+import { isPlatformAdmin } from '../services/platform-admin-access.mjs';
 import { beginOAuthAuthorization, completeOAuthCallback, oauthCompletionRedirect } from '../services/oauth-flow.mjs';
 
 const START = /^\/api\/v1\/tenants\/([0-9a-f-]{36})\/integrations\/oauth\/(gmail|microsoft_graph)\/start$/;
@@ -26,8 +27,9 @@ export async function handleOAuthApi({ request, env = process.env, userClientFac
     try {
       const userClient = await userFactory(token, env);
       const user = await authenticateReviewRequest(userClient, token);
+      if (!(await isPlatformAdmin(user.id, env, adminFactory))) return response(403, { error: 'PLATFORM_ADMIN_ACCESS_REQUIRED' }, { 'cache-control': 'no-store' });
       const admin = await adminFactory(env);
-      const result = await beginOAuthAuthorization(userClient, admin, { tenantId: match[1], userId: user.id, provider: match[2], env });
+      const result = await beginOAuthAuthorization(userClient, admin, { tenantId: match[1], userId: user.id, provider: match[2], env, platformAdminAuthorized: true });
       return response(200, result, { 'cache-control': 'no-store' });
     } catch (error) {
       drain(request);

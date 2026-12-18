@@ -1,0 +1,87 @@
+company-mobile TEAM PANEL: Company staff and access
+Company administrators create accounts directly. Passwords are handled by Supabase Auth and are never stored or shown again by this application.
+Add User
+Email address
+Initial password
+Designate this employee as a supervisor (may override validation blockers with a reason; action is audited)
+Appoint this employee as an additional company administrator
+Create user account
+
+Employees receive full operational access by default. Supervisors receive the separate blocker-overr
+company-tablet TEAM PANEL: Company staff and access
+Company administrators create accounts directly. Passwords are handled by Supabase Auth and are never stored or shown again by this application.
+Add User
+Email address
+Initial password
+Designate this employee as a supervisor (may override validation blockers with a reason; action is audited)
+Appoint this employee as an additional company administrator
+Create user account
+
+Employees receive full operational access by default. Supervisors receive the separate blocker-overr
+company-desktop TEAM PANEL: Company staff and access
+Company administrators create accounts directly. Passwords are handled by Supabase Auth and are never stored or shown again by this application.
+Add User
+Email address
+Initial password
+Designate this employee as a supervisor (may override validation blockers with a reason; action is audited)
+Appoint this employee as an additional company administrator
+Create user account
+
+Employees receive full operational access by default. Supervisors receive the separate blocker-overr
+admin-mobile SECURITY PANEL: Platform administrator identity
+owner role verified for this authenticated session
+Supabase Auth password protection
+Not observable from this runtime; verify leaked-password protection in Supabase Auth settings before production
+Private storage buckets
+Bucket policies, public-access settings and object lifecycle are not inspected by runtime diagnostics
+Document scan enforcement
+Fail-closed document scanning requirement is enabled
+Malware scanner endpoint
+Scanner endpoint is missing; document processing must remain fail-closed
+Provider credentials
+OAuth/webhook configuration presence is reported in Platform settings; presence does not prove provider connectivity
+Background worker
+No recent worker heartbeat; background processing is not verified
+Global platform audit
+Aggregated audit streams are available; infrastructure-event coverage is partial
+admin-desktop SECURITY PANEL: Platform administrator identity
+owner role verified for this authenticated session
+Supabase Auth password protection
+Not observable from this runtime; verify leaked-password protection in Supabase Auth settings before production
+Private storage buckets
+Bucket policies, public-access settings and object lifecycle are not inspected by runtime diagnostics
+Document scan enforcement
+Fail-closed document scanning requirement is enabled
+Malware scanner endpoint
+Scanner endpoint is missing; document processing must remain fail-closed
+Provider credentials
+OAuth/webhook configuration presence is reported in Platform settings; presence does not prove provider connectivity
+Background worker
+No recent worker heartbeat; background processing is not verified
+Global platform audit
+Aggregated audit streams are available; infrastructure-event coverage is partial
+BROWSER_SMOKE_PASS
+/mnt/data/lap-browser-smoke/admin-desktop-access.png
+/mnt/data/lap-browser-smoke/admin-desktop-companies.png
+/mnt/data/lap-browser-smoke/admin-desktop-demos.png
+/mnt/data/lap-browser-smoke/admin-desktop-integrations.png
+/mnt/data/lap-browser-smoke/admin-desktop-outputs.png
+/mnt/data/lap-browser-smoke/admin-desktop-processing.png
+/mnt/data/lap-browser-smoke/admin-desktop-prospects.png
+/mnt/data/lap-browser-smoke/admin-desktop-reports.png
+/mnt/data/lap-browser-smoke/admin-desktop-security.png
+/mnt/data/lap-browser-smoke/admin-desktop-settings.png
+/mnt/data/lap-browser-smoke/admin-mobile-security.png
+/mnt/data/lap-browser-smoke/company-desktop-exceptions.png
+/mnt/data/lap-browser-smoke/company-desktop-inbox.png
+/mnt/data/lap-browser-smoke/company-desktop-missing_information.png
+/mnt/data/lap-browser-smoke/company-desktop-outputs.png
+/mnt/data/lap-browser-smoke/company-desktop-overview.png
+/mnt/data/lap-browser-smoke/company-desktop-reports.png
+/mnt/data/lap-browser-smoke/company-desktop-review.png
+/mnt/data/lap-browser-smoke/company-desktop-shipments.png
+/mnt/data/lap-browser-smoke/company-desktop-team.png
+/mnt/data/lap-browser-smoke/company-mobile-overview.png
+/mnt/data/lap-browser-smoke/company-mobile-team.png
+/mnt/data/lap-browser-smoke/company-tablet-overview.png
+/mnt/data/lap-browser-smoke/company-tablet-team.png

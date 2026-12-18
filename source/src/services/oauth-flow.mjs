@@ -93,9 +93,9 @@ function providerConfig(provider, env, callbackRedirect) {
   };
 }
 
-export async function beginOAuthAuthorization(userClient, adminClient, { tenantId, userId, provider, env = process.env, now = Date.now() }) {
+export async function beginOAuthAuthorization(userClient, adminClient, { tenantId, userId, provider, env = process.env, now = Date.now(), platformAdminAuthorized = false }) {
   if (!isUUID(tenantId) || !isUUID(userId) || !PROVIDERS.has(provider)) fail('OAUTH_PROVIDER_OR_TENANT_INVALID');
-  await requireTenantPermission(userClient, { tenantId, userId, permission: 'integrations.manage' });
+  if (!platformAdminAuthorized) await requireTenantPermission(userClient, { tenantId, userId, permission: 'integrations.manage' });
   const redirect = redirectUri(provider, env);
   const config = providerConfig(provider, env, redirect);
   if (provider === 'gmail' && (!env.GMAIL_PUBSUB_TOPIC || !env.GMAIL_PUBSUB_AUDIENCE || !env.GMAIL_PUBSUB_SERVICE_ACCOUNT_EMAIL)) fail('GMAIL_PUBSUB_WEBHOOK_CONFIGURATION_MISSING');
@@ -204,7 +204,7 @@ export function oauthCompletionRedirect(env, { provider, status, reason = null }
   let url;
   try { url = new URL(base); } catch { fail('PUBLIC_APP_URL_INVALID'); }
   if (url.protocol !== 'https:' && !(env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1'].includes(url.hostname))) fail('PUBLIC_APP_URL_MUST_USE_HTTPS');
-  url.pathname = '/review';
+  url.pathname = '/admin';
   url.search = '';
   url.searchParams.set('oauth', status);
   url.searchParams.set('provider', provider);

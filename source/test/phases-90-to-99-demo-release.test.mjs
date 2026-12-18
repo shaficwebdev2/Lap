@@ -7,7 +7,7 @@ import {runDemoProcessingBatch,reconcileDemoUploadReservations} from '../src/ser
 const migration=await readFile(new URL('../supabase/migrations/20261214090849_phases_90_to_99_demo_release_controls.sql',import.meta.url),'utf8');
 const releaseApi=await readFile(new URL('../src/http/platform-demo-release-api.mjs',import.meta.url),'utf8');
 const server=await readFile(new URL('../src/server.mjs',import.meta.url),'utf8');
-const ui=await readFile(new URL('../public/review.js',import.meta.url),'utf8');
+const ui=await readFile(new URL('../public/admin.js',import.meta.url),'utf8');
 const worker=await readFile(new URL('../src/services/demo-processing-worker.mjs',import.meta.url),'utf8');
 const workerMain=await readFile(new URL('../src/worker.mjs',import.meta.url),'utf8');
 const plan=await readFile(new URL('../docs/PHASES_78_TO_99_BUILD_PLAN.md',import.meta.url),'utf8');

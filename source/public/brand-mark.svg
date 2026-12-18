@@ -1,14 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
-<title id="title">Logistics Automation</title>
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0759c8"/><stop offset="1" stop-color="#092b68"/></linearGradient><linearGradient id="swoosh" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#f7c83f"/><stop offset="1" stop-color="#fff0a2"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="240" cy="205" r="130" fill="#fff" opacity=".08"/>
-<path d="M115 211c0-74 60-134 134-134 42 0 80 19 105 50-25-18-55-28-88-25-69 6-118 64-112 133 3 34 18 64 41 85-47-18-80-61-80-109Z" fill="#fff"/>
-<path d="M148 213c0-58 47-105 105-105s105 47 105 105-47 105-105 105-105-47-105-105Z" fill="#0d4ca6" stroke="#fff" stroke-width="8"/>
-<path d="m246 119 18 13 13 30-10 19 13 22-19 21-5 33-20 13-11-29-21-17 5-28-16-21 19-33 20-9Z" fill="#fff" opacity=".96"/>
-<path d="M335 111 400 82l-25 38 40-8-73 43 18-34-25 4Z" fill="#fff"/>
-<path d="M72 326c65 25 128 35 192 29 57-5 111-23 168-54-29 46-74 77-131 92-80 21-165 8-229-33Z" fill="url(#swoosh)"/>
-<path d="M87 355c83 42 181 51 279 17l-25 36c-94 33-195 21-270-27Z" fill="#2b8df0"/>
-<path d="M158 321h205l-23 51H189Z" fill="#fff"/><path d="M178 307h45v14h-45zm57-25h45v39h-45zm57-18h45v57h-45z" fill="#fff"/>
-<path d="m158 321 25 51h180l-23-51Z" fill="#dcecff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Lap</title><desc id="desc">A forward-moving route forming the letter L.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173f78"/><stop offset="1" stop-color="#0b2448"/></linearGradient><linearGradient id="route" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8dc4ff"/><stop offset="1" stop-color="#4c91e8"/></linearGradient></defs>
+<rect width="512" height="512" rx="116" fill="url(#bg)"/>
+<path d="M142 112v216c0 35 19 54 54 54h178" fill="none" stroke="url(#route)" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M322 316l58 66-58 66" fill="none" stroke="#f4c95d" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="142" cy="112" r="27" fill="#f4c95d" stroke="#fff" stroke-width="10"/>
+<circle cx="374" cy="382" r="17" fill="#fff"/>
 </svg>

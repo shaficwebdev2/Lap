@@ -53,13 +53,13 @@ test('OAuth callback consumes state, decrypts PKCE, exchanges code and stores en
  assert.deepEqual(admin.state.rpcCalls.map(x=>x.name),['consume_oauth_authorization_state','oauth_reserve_integration','oauth_activate_integration']);
 });
 
-test('OAuth provider denial consumes state before redirecting back to the review workspace',async()=>{
+test('OAuth provider denial consumes state before redirecting back to platform administration',async()=>{
  const admin=makeAdmin();const started=await beginOAuthAuthorization(userClient(),admin,{tenantId:TENANT,userId:USER,provider:'gmail',env:ENV});
  const state=new URL(started.authorization_url).searchParams.get('state');
  await assert.rejects(()=>completeOAuthCallback(admin,{provider:'gmail',state,providerError:'access_denied',env:ENV}),/OAUTH_PROVIDER_DENIED/);
  assert.equal(admin.state.rpcCalls[0].name,'consume_oauth_authorization_state');
  const redirect=oauthCompletionRedirect(ENV,{provider:'gmail',status:'failed',reason:'OAUTH_PROVIDER_DENIED'});
- assert.equal(new URL(redirect).pathname,'/review');assert.equal(new URL(redirect).searchParams.get('reason'),'OAUTH_PROVIDER_DENIED');
+ assert.equal(new URL(redirect).pathname,'/admin');assert.equal(new URL(redirect).searchParams.get('reason'),'OAUTH_PROVIDER_DENIED');
 });
 
 

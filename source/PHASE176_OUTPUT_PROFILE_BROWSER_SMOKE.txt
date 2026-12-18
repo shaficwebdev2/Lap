@@ -1,0 +1,18 @@
+OUTPUT_PROFILE_DRAFT_BROWSER_PASS
+
+XML draft path:
+- Opened Platform Companies → Configure → Formats.
+- Opened a clean, analysis-ready XML sample collection.
+- Completed format, sample IDs, profile name, audit reason, XML mapping, tenant-scoped XSD root key and optional manifest prompts.
+- Confirmed one draft API request used the camelCase `xsdStorageObjectKey` and `xsdBundleManifestObjectKey` service contract.
+
+CSV draft path:
+- Opened a clean, analysis-ready CSV sample collection.
+- Completed format, sample IDs, profile name, audit reason and header-to-field mapping.
+- Confirmed explicit sample-header order acknowledgement.
+- Confirmed the draft request carried the exact sample delimiter, line ending, encoding and mapped columns.
+
+Scope:
+- Both paths used mocked sample metadata and API responses.
+- No real XSD bundle was uploaded or validated.
+- No database profile was created, no shipment preview was generated, no profile was published, and no XML/CSV output was delivered to a customer or ASYCUDA.

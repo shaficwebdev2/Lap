@@ -19,14 +19,12 @@ test('platform onboarding renders six ordered evidence-led stages with task navi
   assert.match(admin, /onboarding-step-editor/);
 });
 
-test('company review app loads tenant-scoped onboarding state and updates only through guarded API', () => {
-  assert.match(reviewHtml, /id="onboarding-dashboard"/);
-  assert.match(review, /loadOnboardingDashboard/);
-  assert.match(review, /company-settings\.manage|company\.settings\.manage/);
-  assert.match(review, /\/api\/v1\/tenants\/\$\{selectedTenant\}\/company-configuration/);
-  assert.match(review, /\/api\/v1\/tenants\/\$\{selectedTenant\}\/onboarding/);
-  assert.match(review, /data-onboarding-open/);
-  assert.match(review, /data-onboarding-progress/);
+test('tenant onboarding and configuration are exclusively managed from the platform workspace', () => {
+  assert.match(admin, /platform\/tenants\/\$\{state\.companyId\}\/onboarding/);
+  assert.match(admin, /company-workspace/);
+  assert.doesNotMatch(reviewHtml, /onboarding-dashboard|data-company-view=\"settings\"|Company setup/);
+  assert.doesNotMatch(review, /company-configuration|\/onboarding\//);
+  assert.doesNotMatch(review, /company\.settings\.manage/);
 });
 
 test('shipment review summary shows live counts and preserves original-document/extracted-field split', () => {
@@ -42,7 +40,7 @@ test('shipment review summary shows live counts and preserves original-document/
 test('onboarding and review dashboards have responsive layouts', () => {
   assert.match(adminCss, /\.onboarding-guide-card/);
   assert.match(adminCss, /@media\(max-width:650px\)/);
-  assert.match(reviewCss, /\.onboarding-home-step/);
+  assert.match(reviewCss, /\.review-layout/);
   assert.match(reviewCss, /\.review-summary-strip/);
   assert.match(reviewCss, /@media\(max-width:760px\)/);
 });

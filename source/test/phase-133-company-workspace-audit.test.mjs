@@ -8,7 +8,7 @@ const TENANT = '11111111-1111-4111-8111-111111111111';
 test('company workspace exposes the complete operational navigation and manual upload handoff', async () => {
   const html = await readFile(new URL('../public/review.html', import.meta.url), 'utf8');
   const js = await readFile(new URL('../public/review.js', import.meta.url), 'utf8');
-  for (const view of ['overview','inbox','shipments','review','missing_information','exceptions','outputs','reports','team','integrations','settings']) {
+  for (const view of ['overview','inbox','shipments','review','missing_information','exceptions','outputs','reports','team']) {
     assert.match(html, new RegExp(`data-company-view="${view}"`));
   }
   for (const id of ['manual-upload-file','manual-upload-submit','manual-upload-status','manual-upload-results']) assert.match(html, new RegExp(`id="${id}"`));
@@ -18,7 +18,9 @@ test('company workspace exposes the complete operational navigation and manual u
   assert.match(js, /loadQueue\(\),loadInbox\(\)/);
 });
 
-test('company workspace API destinations are covered by the intended server dispatchers', () => {
+test('company workspace API destinations are covered by the intended server dispatchers', async () => {
+  const reviewApi = await readFile(new URL('../src/http/review-api.mjs', import.meta.url), 'utf8');
+  assert.match(reviewApi, /PLATFORM_ADMIN_ACCESS_REQUIRED/);
   for (const path of [
     `/api/v1/tenants/${TENANT}/exceptions`,
     `/api/v1/tenants/${TENANT}/exceptions/22222222-2222-4222-8222-222222222222/transition`,

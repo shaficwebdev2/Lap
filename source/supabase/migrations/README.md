@@ -83,3 +83,18 @@ Use `SUPABASE_REMOTE_DEPLOYMENT_RUNBOOK.md` at the repository root for the exact
 - The bootstrap owner remains the server-side `PLATFORM_ADMIN_USER_IDS` allowlist. Registry administrators are resolved on every protected request; support and analyst roles do not inherit operational company access.
 - Live verification on 14 December 2026 confirmed the migration ledger, RLS and table grants, and RPC execution privileges. Use `supabase/verify_platform_admin_control_plane.sql` for a repeatable read-only check. Auth leaked-password protection remains disabled and must be enabled in Supabase Auth settings before pilot use.
 - These database changes do not imply that the Phase 111–113 source is deployed to Render. Browser E2E, worker/scanner, provider connectivity and production acceptance remain outstanding.
+
+## Live-state verification — 18 December 2026
+
+A fresh read-only inspection of `logistics-automation-dev` (`luwkgniqmyqrktjubdwi`) confirmed the project is `ACTIVE_HEALTHY`. The remote migration ledger contained 97 migrations through Phase 111, while this source contained two additional migrations for worker heartbeat monitoring and platform validation-profile control. Both additive migrations were applied successfully to the development project.
+
+Supabase recorded their remote versions as:
+
+- `20261218100836_phase_150_worker_heartbeat_and_release_evidence`
+- `20261218100852_phase_158_platform_validation_profile_control`
+
+The local migration filenames have been aligned to those recorded versions to prevent a later `db push` from attempting to apply them again. The database now records 99 migrations, matching the 99 SQL migration files in this source tree.
+
+Post-application verification confirmed `public.worker_heartbeats` exists with RLS enabled, and no public-schema table returned by the project table listing had RLS disabled. All five Storage buckets (`format-samples`, `prospect-demo-documents`, `shipment-documents`, `shipment-outputs`, `shipment-schemas`) are private and currently contain zero objects. The development project currently has one tenant and no shipment/document records, so it still needs a deliberate demo shipment or customer sample documents before a live operational walkthrough.
+
+Supabase's current security issue check reports leaked-password protection disabled. This is an Auth dashboard setting; it was not changed by these SQL migrations. Supabase documents that leaked-password protection is available on Pro and above: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection.
