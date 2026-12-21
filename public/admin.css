@@ -12,3 +12,128 @@
 
 /* Evidence-led onboarding workspace */
 .onboarding-overview{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px;background:#f7f9fd;border:1px solid #e5ebf4;border-radius:10px;margin-bottom:14px}.onboarding-overview h3{font-size:16px;margin:0 0 5px}.onboarding-overview p{font-size:11px;line-height:1.5;color:var(--muted);margin:0;max-width:700px}.onboarding-progress{min-width:170px;display:grid;gap:5px;text-align:right}.onboarding-progress strong{font-size:23px;color:#315fda}.onboarding-progress .progress-track{height:7px;border-radius:20px;background:#e7ebf3;overflow:hidden}.onboarding-progress .progress-track span{display:block;height:100%;background:#315fda;border-radius:20px}.onboarding-guide-list{display:grid;gap:10px}.onboarding-guide-card{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:10px;padding:14px}.onboarding-step-number{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#edf2fc;color:#315fbd;font-size:12px;font-weight:800}.onboarding-step-main{min-width:0}.onboarding-step-heading{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.onboarding-step-heading h4{margin:0;font-size:12px;text-transform:capitalize}.onboarding-step-main>p{font-size:11px;color:var(--muted);line-height:1.5;margin:6px 0}.onboarding-evidence{display:grid;gap:4px;padding:9px 10px;background:#f8fafc;border-radius:7px;font-size:10px;color:#647286;overflow-wrap:anywhere}.onboarding-evidence strong{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#8995a5}.onboarding-blocker{color:#a0443d}.onboarding-step-main .row-actions{margin-top:9px;flex-wrap:wrap}.onboarding-step-editor{margin-top:14px;padding:16px;border:1px solid #dce5f7;border-radius:10px;background:#fbfcff}.onboarding-step-editor h4{font-size:13px;margin:0 0 10px}.onboarding-step-editor textarea{min-height:76px}.onboarding-guide-card .pill{white-space:nowrap}@media(max-width:650px){.onboarding-overview{align-items:flex-start;flex-direction:column}.onboarding-progress{width:100%;text-align:left}.onboarding-guide-card{padding:11px}.onboarding-guide-card .row-actions button{flex:1}}
+
+/* Lap design foundation — Phase 1. Admin remains a separately authorized surface. */
+:root{--lap-ink:#142b49;--lap-navy:#102b55;--lap-blue:#245fae;--lap-blue-strong:#174b91;--lap-sky:#eaf2fc;--lap-gold:#e5b94f;--lap-canvas:#f5f8fc;--lap-surface:#fff;--lap-muted:#607187;--lap-line:#dce5f0;--lap-radius-sm:9px;--lap-radius-md:13px;--lap-radius-lg:17px;--lap-shadow:0 8px 26px rgba(16,43,85,.07);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--lap-ink);background:var(--lap-canvas)}
+body{background:var(--lap-canvas);color:var(--lap-ink)}.sidebar{background:#102b55}.brand-mark.small{display:block;object-fit:cover;border-radius:9px}.admin-brand-image{display:block;width:62px;height:62px;border-radius:16px;margin-bottom:18px}.login-card{border-color:var(--lap-line);border-radius:var(--lap-radius-lg);box-shadow:var(--lap-shadow)}.primary,.topbar .primary{background:var(--lap-blue)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lap-gold);outline-offset:2px}.stat-card,.panel,.workspace-panel{border-color:var(--lap-line)}
+
+
+/* Phase 140 — touch-friendly, keyboard-operable platform navigation */
+.menu-toggle{min-width:44px;min-height:44px;border-radius:9px;display:none;align-items:center;justify-content:center}
+@media(max-width:780px){.menu-toggle{display:inline-flex}.nav-item{min-height:44px}.signout{min-height:44px}}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{scroll-margin:12px}
+
+/* Phase 141 — interaction and visual consistency pass (private control plane) */
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{-webkit-font-smoothing:antialiased}
+.topbar{backdrop-filter:saturate(1.2)}
+.content{padding-top:28px;padding-bottom:46px}
+.page-intro{margin-bottom:18px}
+.page-intro h2{letter-spacing:-.025em}
+.panel{box-shadow:0 6px 22px rgba(16,43,85,.045)}
+.panel,.page,.workspace-panel{min-width:0}
+.panel-head{gap:14px}
+.panel-head>div{min-width:0}
+button{min-height:42px;touch-action:manipulation;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .12s ease}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{cursor:not-allowed;opacity:.58;filter:none}
+input,select,textarea{min-height:42px;line-height:1.45}
+textarea{min-height:88px}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 3px rgba(240,167,47,.22)}
+.table-wrap{overscroll-behavior-x:contain;scrollbar-width:thin}
+.data-table{border-collapse:separate;border-spacing:0}
+.data-table thead th{position:sticky;top:0;z-index:1;background:#f5f7fb;color:#45566f}
+.data-table tbody tr:hover{background:#f7f9fd}
+.empty-note{border:1px dashed #dbe3ee;border-radius:11px;background:#fafcff;padding:22px;color:var(--muted)}
+.loading{color:var(--muted)}
+.notice-card{overflow-wrap:anywhere}
+.reason-dialog,.app-action-dialog{max-height:min(88vh,760px);overflow:auto}
+.reason-dialog form,.app-action-card{overscroll-behavior:contain}
+.sidebar nav{display:flex;flex-direction:column;gap:3px}
+.nav-item{min-height:44px}
+.nav-item:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:780px){
+  html{scroll-padding-top:82px}
+  .topbar{position:sticky;top:0;z-index:35}
+  .content{padding:18px 13px 34px}
+  .sidebar{z-index:40;overscroll-behavior:contain}
+  .nav-item{min-height:46px}
+  .panel{padding:15px}
+  .form-actions button,.filters button,.quick-grid button{min-height:44px}
+}
+@media(max-width:520px){
+  .content{padding:14px 10px 28px}
+  .page-intro{gap:10px}
+  .page-intro h2{font-size:19px}
+  .panel{padding:13px;border-radius:12px}
+  .panel-head{align-items:flex-start;flex-wrap:wrap}
+  .panel-head>button{width:100%}
+  .filters{gap:8px}
+  .filters input,.filters select,.filters button{width:100%;min-height:44px}
+  .form-actions{align-items:stretch;flex-direction:column}
+  .form-actions button{width:100%;min-height:46px}
+  .quick-grid{gap:8px}
+  .quick-grid button{min-height:104px;padding:12px}
+  .user-chip{padding-left:9px;gap:6px}
+  .user-chip small{max-width:105px;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:360px){.topbar{padding-inline:10px}.topbar h1{font-size:16px}.top-actions{gap:5px}.user-chip .avatar{display:none}.login-card{padding:22px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transition:none!important}}
+
+/* Phase 146 — mobile-first platform navigation dock and full-height More drawer. */
+.mobile-dock{display:none}
+@media(max-width:780px){
+  .topbar{padding-left:12px;padding-right:12px;min-height:68px;height:auto;}
+  .topbar>div:nth-child(2){min-width:0;flex:1}
+  .topbar h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .content{padding:18px 12px calc(104px + env(safe-area-inset-bottom));}
+  .sidebar{inset:0 auto 0 0;width:min(310px,88vw);padding-bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;}
+  .sidebar.open{box-shadow:18px 0 48px #07162b55}
+  .mobile-dock{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #dfe6ef;box-shadow:0 -8px 28px rgba(16,31,53,.08);backdrop-filter:blur(16px)}
+  .dock-item{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:55px;padding:5px 2px;border:0;border-radius:10px;background:transparent;color:#68778d;}
+  .dock-item span{font-size:20px;line-height:1.1;font-weight:750}
+  .dock-item small{font-size:9px;line-height:1.2;font-weight:700;white-space:nowrap}
+  .dock-item.active{background:#edf2ff;color:#315fda}
+  .dock-item:focus-visible{outline-offset:-2px}
+  .menu-toggle{min-width:40px;min-height:42px;justify-content:center}
+  .footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .dock-item small{font-size:8px}
+  .mobile-dock{padding-left:4px;padding-right:4px}
+  .top-actions{max-width:42%;}
+}
+@media(prefers-reduced-motion:reduce){.sidebar{transition:none!important}}
+/* Phase 155: accessible outbound notification configuration controls. */
+.form-grid .check-label{display:flex;align-items:center;gap:9px;min-height:38px;font-weight:650}.form-grid .check-label input{width:16px;height:16px;min-width:16px;margin:0;accent-color:#315fda}.divider-line{height:1px;background:var(--line);margin:20px 0}
+.form-grid select{width:100%;height:39px;border:1px solid #dce2eb;border-radius:7px;background:#fff;padding:0 10px;font-size:11px;color:#23354c}.form-grid textarea{width:100%;border:1px solid #dce2eb;border-radius:7px;background:#fff;padding:9px 10px;font:inherit;font-size:11px;color:#23354c}
+
+/* Brand — emblem is a transparent round mark; drop the old tile background/shadow */
+img.brand-mark.small{background:none;box-shadow:none;border-radius:0;object-fit:contain;width:40px;height:40px}.admin-brand-image{width:72px;height:72px;border-radius:0;object-fit:contain}
+
+/* Lap Phase 156 — platform control-plane visual-system refinement */
+:root{--navy:#102b55;--ink:#172b46;--muted:#687990;--line:#dfe7f1;--blue:#285fa8;--blue2:#1d4d8d;--shadow:0 5px 20px rgba(20,43,73,.055);--focus:#d59b24}
+body{background:#f4f7fb;color:var(--ink);-webkit-font-smoothing:antialiased}
+.sidebar{background:#102b55;padding:20px 13px 16px}.brand{padding:0 10px 21px}.brand strong{font-size:14px;letter-spacing:-.02em}.brand small{font-size:10px;letter-spacing:.025em}.nav-caption{padding:20px 12px 8px;font-size:9px;letter-spacing:.17em;color:#9aacc5}.nav-item{min-height:43px;margin:1px 0;padding:10px 12px;border-radius:9px;font-size:12px;color:#c0ccdd}.nav-item span{font-size:16px}.nav-item.active{background:#234675;box-shadow:inset 3px 0 #e5b94f}.nav-item:hover{background:#ffffff12}
+.main-area{min-width:0}.topbar{min-height:76px;padding:13px clamp(18px,2.6vw,34px);background:#fff;border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(20,43,73,.035)}.crumb{font-size:9px;letter-spacing:.14em;color:#8492a6}.topbar h1{font-size:20px;letter-spacing:-.03em;color:#1b3556}.health{font-size:11px}.user-chip strong{font-size:11px}.user-chip small{font-size:10px}
+.content{padding:25px clamp(16px,2.5vw,34px) 48px}.welcome{padding:20px 22px;border:1px solid #dfe7f1;border-radius:15px;background:linear-gradient(110deg,#fff 0%,#f5f8fd 100%);box-shadow:var(--shadow)}.welcome h2{font-size:23px;letter-spacing:-.035em;color:#1b3556}.welcome p:not(.eyebrow){color:#687990;line-height:1.55}.eyebrow{color:#6d83a1;letter-spacing:.16em}
+.panel,.stat-card{border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);background:#fff}.panel{padding:18px}.stat-card{padding:16px}.stat-card strong{font-size:27px;letter-spacing:-.04em;color:#1f5598}.stat-label{color:#52647b;font-size:11px;font-weight:700}.stat-card small{color:#8290a3;font-size:10px}.stat-icon{border-radius:9px}
+.page-intro{margin-bottom:16px}.page-intro h2{font-size:20px;letter-spacing:-.025em;color:#1b3556}.page-intro p,.panel-head p{color:#75849a;line-height:1.5}.panel-head h3{font-size:14px;letter-spacing:-.01em;color:#203a5b}
+button{min-height:40px;border-radius:8px;font-weight:700;letter-spacing:.005em;transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,transform .12s ease}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.55;cursor:not-allowed}.primary{background:#285fa8}.primary:hover:not(:disabled){background:#1d4d8d}.secondary{background:#edf3fb;color:#244c7b;border:1px solid #dce6f3}.text-btn{color:#285fa8}
+input,select,textarea{min-height:42px;border:1px solid #cbd7e5;border-radius:8px;padding:10px 12px;color:#1d304b;background:#fff;font-size:12px}label{color:#4c5f78;font-size:11px;font-weight:680;gap:7px}input::placeholder,textarea::placeholder{color:#9aa7b8}
+.table-wrap{border-color:var(--line);border-radius:10px}.data-table thead th{background:#f5f8fc;color:#53647a;font-size:10px;letter-spacing:.045em;text-transform:uppercase}.data-table td{font-size:11px;color:#30445f}.data-table tbody tr:hover{background:#f8fafd}.empty-note{border:1px dashed #d7e1ed;border-radius:12px;background:#fafcff;padding:22px;color:var(--muted)}.notice-card{border:1px solid #e7d9b5;border-radius:11px;background:#fffaf0;color:#594b2b;padding:14px 16px}.notice-card p{color:#776b50;line-height:1.55}
+.quick-grid button{border:1px solid var(--line);border-radius:11px;background:#fff;text-align:left}.quick-grid button:hover{border-color:#b8cbe4;background:#f8fafd}.quick-grid strong{color:#203a5b}.quick-grid small{color:#75849a}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 3px rgba(213,155,36,.16)}
+@media(min-width:781px){.topbar{position:sticky;top:0;z-index:25}.content{max-width:1680px;margin:0 auto}.dashboard-grid{gap:16px}.stats-grid{gap:12px}}
+@media(max-width:780px){.topbar{min-height:68px;padding:10px 12px}.content{padding:17px 12px calc(104px + env(safe-area-inset-bottom))}.welcome{padding:16px}.welcome h2{font-size:20px}.panel{padding:15px}.stat-card{padding:12px}.stat-card strong{font-size:23px}}
+@media(max-width:520px){.content{padding:14px 10px calc(100px + env(safe-area-inset-bottom))}.welcome{gap:12px}.welcome h2{font-size:19px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat-card small{line-height:1.4}.panel{padding:13px}.page-intro h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+/* Phase 160 — modal-quality mobile navigation behavior for the platform control plane. */
+.admin-nav-backdrop{display:none}
+body.admin-drawer-open{overflow:hidden}
+@media(max-width:780px){
+  .sidebar{z-index:46}
+  .admin-nav-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:45;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:rgba(7,18,34,.52);backdrop-filter:blur(1px)}
+}
+@media(prefers-reduced-motion:reduce){.admin-nav-backdrop{transition:none!important}}

@@ -22,3 +22,11 @@ Baseline: Phase 135 security-audit archive, built on the Phase 123–130 codebas
 - Database and object-storage backup/restore access and an approved restore window.
 
 A local source build cannot honestly mark these external gates complete. Do not fabricate provider credentials, accepted customs schemas, benchmark results or live deployment status.
+
+## Follow-on UI/UX delivery after Phase 139
+
+| Phase | Scope | Status | Evidence / remaining gate |
+|---|---|---|---|
+| 140 | Responsive and accessibility refinement across public entry, company workspace and private platform-owner workspace | Source refinement complete; source-tested | Mobile platform navigation now exposes and synchronizes ARIA state, supports Escape/outside click/focus return, and announces active page. Public entry gains reduced-motion/focus/narrow-phone rules; mobile interaction targets are enlarged. See `PHASE140_RESPONSIVE_AND_ACCESSIBILITY_REFINEMENT_2026-12-15.md`. Real-browser visual and authenticated acceptance remain open. |
+| 141 | Interaction quality and UX polish | In progress | Guided action dialogs already exist in both workspaces; continue auditing every action, validation, loading/empty/error state, stale form and keyboard path. |
+| 142 | End-to-end acceptance and handoff | Not started | Requires authorized test identities, representative labelled documents, accepted XML/XSD and CSV examples, scanner/worker/provider configuration, browser automation and live staging access. |

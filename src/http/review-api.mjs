@@ -1,8 +1,7 @@
 import { readRawBody } from './raw-body.mjs';
-import { authenticateReviewRequest, getReviewQueue, getShipmentReview, getTenantPermissions, getTenantValidationProfiles, getTenantIntakeInbox, invokeReviewRpc, listUserTenants, requireTenantPermission, runShipmentValidation } from '../services/review-workspace.mjs';
+import { authenticateReviewRequest, getReviewQueue, getShipmentReview, getTenantPermissions, getTenantIntakeInbox, invokeReviewRpc, listUserTenants, requireTenantPermission, runShipmentValidation } from '../services/review-workspace.mjs';
 import { isUUID } from '../core/validation.mjs';
 import { listOperationalExceptions, createOperationalException, transitionOperationalException } from '../services/exception-workspace.mjs';
-import { recordCalibrationEvaluation, listCalibrationEvaluations } from '../services/evidence-quality.mjs';
 
 const MAX_JSON_BYTES = 16 * 1024;
 const UUID = '[0-9a-f-]{36}';
@@ -50,6 +49,10 @@ export async function handleReviewApi({ request, env=process.env, userClientFact
     user = await authenticateReviewRequest(userClient,token);
   } catch { drain(request); return response(401,{error:'AUTHENTICATION_FAILED'}); }
   try {
+    if (VALIDATION_PROFILE.test(path) || EXTRACTION_CALIBRATION.test(path)) {
+      drain(request);
+      return response(403,{error:'PLATFORM_ADMIN_ACCESS_REQUIRED',message:'Validation profiles and extraction calibration are managed in the private /admin workspace.'});
+    }
     if (request.method==='GET' && path==='/api/v1/me/tenants') {
       return response(200,{tenants:await listUserTenants(userClient,user.id)});
     }
@@ -57,19 +60,6 @@ export async function handleReviewApi({ request, env=process.env, userClientFact
     if (request.method==='GET' && permissionsMatch) {
       const tenantId=permissionsMatch[1];
       return response(200,{permissions:await getTenantPermissions(userClient,{tenantId,userId:user.id})});
-    }
-    const calibrationMatch=EXTRACTION_CALIBRATION.exec(path);
-    if(calibrationMatch&&request.method==='GET'){
-      const tenantId=calibrationMatch[1];const adminClient=await adminFactory(env);
-      return response(200,{evaluations:await listCalibrationEvaluations(userClient,adminClient,{tenantId,userId:user.id,limit:50})});
-    }
-    if(calibrationMatch&&request.method==='POST'){
-      if(request.headers['content-type']?.split(';')[0]?.trim().toLowerCase()!=='application/json'){drain(request);return response(415,{error:'JSON_CONTENT_TYPE_REQUIRED'});}
-      const raw=await readRawBody(request,MAX_JSON_BYTES);let body;try{body=validateObject(JSON.parse(raw.toString('utf8')));}catch{body=null;}
-      if(!body||!requiredString(body.document_type,80)||!requiredString(body.field_name,128)||!requiredString(body.calibration_version,80)||!Array.isArray(body.rows)||body.rows.length<1||body.rows.length>5000||(body.dataset_digest!=null&&!/^[a-f0-9]{64}$/.test(body.dataset_digest)))return response(400,{error:'INVALID_CALIBRATION_EVALUATION'});
-      if(body.rows.some(r=>!r||typeof r.correct!=='boolean'||typeof r.predicted!=='number'||!Number.isFinite(r.predicted)||r.predicted<0||r.predicted>1||typeof r.heldOut!=='boolean'))return response(400,{error:'INVALID_CALIBRATION_ROW'});
-      const adminClient=await adminFactory(env);const result=await recordCalibrationEvaluation(userClient,adminClient,{tenantId:calibrationMatch[1],userId:user.id,documentType:body.document_type,fieldName:body.field_name,calibrationVersion:body.calibration_version,datasetDigest:body.dataset_digest,rows:body.rows});
-      return response(201,result);
     }
     const exceptionsMatch=EXCEPTIONS.exec(path);
     if (request.method==='GET' && exceptionsMatch) {

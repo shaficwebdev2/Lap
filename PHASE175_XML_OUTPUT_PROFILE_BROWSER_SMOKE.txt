@@ -1,0 +1,10 @@
+XML_OUTPUT_PROFILE_BROWSER_PASS
+- Opened Platform Companies → Configure → Formats.
+- Opened an existing XML format-onboarding sample collection.
+- Selected a clean, analysis-ready XML sample.
+- Completed the XML draft prompts: format, sample IDs, profile name, audit reason, XML mapping, tenant-scoped XSD root storage key and optional manifest key.
+- Confirmed exactly one draft API request was sent with `xsdStorageObjectKey` and `xsdBundleManifestObjectKey` under the service's camelCase contract.
+- The request no longer exits early due to the former snake_case guard mismatch.
+- No uncaught page-level JavaScript errors.
+
+Scope: mocked API responses and sample metadata. No actual XSD bundle was uploaded or validated, no database draft was created, and no XML was generated or submitted to ASYCUDA.

@@ -1,0 +1,12 @@
+MANUAL_UPLOAD_IDEMPOTENCY_BROWSER_PASS
+- Opened the company Intake Inbox and selected two sample PDF files.
+- First file received an accepted/queued response.
+- Second file received a simulated DOCUMENT_SCANNER_UNAVAILABLE response.
+- The UI retained the same file selection and reported one accepted / one unconfirmed.
+- Retried the same selection.
+- The already-accepted file was not uploaded a second time.
+- The unconfirmed file was retried with the exact same Idempotency-Key as its first attempt.
+- After both files were confirmed, the file selection and pending client retry map were cleared.
+- No uncaught page-level JavaScript errors.
+
+Scope: mocked upload API responses and mocked client-side SHA-256 digest. This verifies retry orchestration and request idempotency headers, not actual storage persistence, scanner execution, worker processing or backend deduplication under concurrency.

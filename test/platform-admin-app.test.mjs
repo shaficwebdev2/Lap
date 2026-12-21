@@ -56,3 +56,12 @@ test('admin workspaces expose company configuration, onboarding, CRM consent, de
   assert.match(js, /consent_text_snapshot:\$\('consent-snapshot'\)\.value\.trim\(\)/);
   assert.match(js, /if\(!me\.role\)/);
 });
+
+test('platform integrations workspace owns outbound notification route and reminder configuration', async () => {
+  const html = await read('public/admin.html');
+  const js = await read('public/admin.js');
+  for (const id of ['notification-config-panel','notification-integration','notification-recipient','notification-route-enabled','notification-template-name','notification-template-language','notification-reminder-enabled','notification-reminder-interval','notification-reminder-max']) assert.match(html,new RegExp(`id="${id}"`),id);
+  assert.ok(js.includes('/api/v1/platform/tenants/${id}/notification-route'));
+  assert.ok(js.includes('/api/v1/platform/tenants/${id}/notification-reminder-policy'));
+  assert.match(html,/Platform administrators configure and verify each company’s intake channels here/);
+});

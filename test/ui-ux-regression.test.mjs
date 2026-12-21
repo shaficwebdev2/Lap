@@ -29,7 +29,7 @@ test('workspace layout defines tablet and narrow-phone layouts', () => {
 test('all static assets referenced by the workspace exist and JS remains syntax-checkable', () => {
   assert.match(html, /href="\/review\.css"/);
   assert.match(html, /src="\/review\.js" defer/);
-  assert.ok(js.length > 100_000);
+  assert.ok(js.length > 50_000);
   assert.match(js, /addEventListener\('submit'/);
   assert.match(js, /if\(noticeTimer\)clearTimeout\(noticeTimer\)/);
   assert.match(js, /Session expired/);

@@ -25,3 +25,10 @@ test('email notification route refuses a read-only mailbox token without send pe
  await assert.rejects(()=>saveTenantNotificationRoute(userClient(),admin,{tenantId:TENANT,userId:USER,env,route:{integration_id:integrationId,channel:'email',provider:'gmail',recipient:'ops@example.com',enabled:true}}),/GMAIL_SEND_SCOPE_REQUIRED/);
  assert.equal(rpcCalled,false);
 });
+
+test('platform admin can disable a notification route after its provider integration is disabled',async()=>{
+ const integrationId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';let rpcArgs;
+ const admin={from(){return {select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{id:integrationId,provider:'gmail',channel:'email',status:'disabled',secret_ref:null},error:null})};},rpc:async(name,args)=>{rpcArgs={name,args};return {data:{tenant_id:TENANT,integration_id:integrationId,channel:'email',provider:'gmail',recipient:'ops@example.com',enabled:false},error:null};}};
+ const route=await saveTenantNotificationRoute(userClient(),admin,{tenantId:TENANT,userId:USER,platformAdminAuthorized:true,route:{integration_id:integrationId,channel:'email',provider:'gmail',recipient:'ops@example.com',enabled:false}});
+ assert.equal(route.enabled,false);assert.equal(rpcArgs.name,'review_save_notification_route');assert.equal(rpcArgs.args.p_enabled,false);
+});

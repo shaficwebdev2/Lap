@@ -30,10 +30,11 @@ export async function handlePlatformObservabilityApi({ request, env = process.en
         return [status,count??0];
       }));
       const now=new Date().toISOString();
-      const [{count:expiredLeaseCount,error:leaseError},{data:oldestQueued,error:oldestError},{data:recentJobs,error:recentError}]=await Promise.all([
+      const [{count:expiredLeaseCount,error:leaseError},{data:oldestQueued,error:oldestError},{data:recentJobs,error:recentError},{data:workerHeartbeats,error:workerHeartbeatError}]=await Promise.all([
         admin.from('jobs').select('id',{count:'exact',head:true}).eq('status','leased').lt('lease_expires_at',now),
         admin.from('jobs').select('created_at').eq('status','queued').order('created_at',{ascending:true}).limit(1).maybeSingle(),
         admin.from('jobs').select('status,stage,attempts,max_attempts,last_error_code,updated_at').order('updated_at',{ascending:false}).limit(20),
+        admin.from('worker_heartbeats').select('worker_id,service_name,status,started_at,last_seen_at,capabilities').order('last_seen_at',{ascending:false}).limit(20),
       ]);
       if(leaseError||oldestError||recentError)throw new Error('PROCESSING_JOB_METRICS_UNAVAILABLE');
       const receiptStates=['registered','stored','verified','quarantined','processing','completed','retryable_failure','dead_letter'];
@@ -46,8 +47,8 @@ export async function handlePlatformObservabilityApi({ request, env = process.en
         generated_at:now,
         jobs:{counts:Object.fromEntries(jobCounts),expired_leases:expiredLeaseCount??0,oldest_queued_at:oldestQueued?.created_at??null,recent_activity:recentJobs??[]},
         intake_receipts:{available:receiptsAvailable,counts:receiptsAvailable?Object.fromEntries(receiptResults):null},
-        worker:{status:'not_verified_by_api_process',note:'The API cannot prove a separately deployed worker is running. Verify the Render worker service and its logs before enabling processing.'},
-        note:'Database queue metrics are read-only. Counts describe persisted jobs and receipts; they do not prove worker execution, successful OCR, or end-to-end delivery.'
+        worker:{heartbeat_available:!workerHeartbeatError,instances:(workerHeartbeats??[]).map(row=>({...row,heartbeat_age_seconds:Math.max(0,Math.floor((Date.now()-Date.parse(row.last_seen_at))/1000)),capabilities:row.capabilities??{}})),status:workerHeartbeatError?'heartbeat_schema_unavailable':(workerHeartbeats??[]).some(row=>row.status==='healthy'&&Date.now()-Date.parse(row.last_seen_at)<90000)?'heartbeat_recent':'no_recent_heartbeat',note:'A recent heartbeat proves the worker process can reach the database; it does not prove every provider or processing pipeline is healthy.'},
+        note:'Queue counts describe persisted jobs. A recent worker heartbeat confirms process liveness only; it does not prove successful OCR, provider delivery, malware scanning, or end-to-end completion.'
       });
     }
     if (path.endsWith('/diagnostics')) {

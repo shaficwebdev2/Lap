@@ -104,6 +104,7 @@ test('review API rejects malformed field decisions before privileged RPC executi
   assert.equal(result.statusCode,400);assert.equal(called,false);
 });
 
+
 test('review workspace UI keeps access and refresh tokens in memory only',async()=>{
   const js=await readFile(new URL('../public/review.js',import.meta.url),'utf8');
   assert.doesNotMatch(js,/localStorage|sessionStorage/);
@@ -112,15 +113,16 @@ test('review workspace UI keeps access and refresh tokens in memory only',async(
   assert.match(js,/queue-pagination/);
   assert.match(js,/queue-filter-apply/);
   assert.match(js,/review\/validate/);
-  assert.match(js,/validation-profile/);
+  assert.doesNotMatch(js,/validation-profile|extraction-calibration|manage-validation/);
   assert.doesNotMatch(js,/accept-invites|invite-password-form|members\/invite/);
   assert.match(js,/members`/);
   assert.match(js,/Create user account/);
   const html=await readFile(new URL('../public/review.html',import.meta.url),'utf8');
-  assert.match(html,/platform-admin-panel/);
+  assert.doesNotMatch(html,/platform-admin-panel|create-tenant-form|platform-prospect-centre/);
+  assert.doesNotMatch(js,/\/api\/v1\/platform\//);
   assert.match(html,/manage-staff/);
-  assert.match(html,/manage-output/);
-  assert.match(html,/manage-integrations/);
+  assert.doesNotMatch(html,/manage-output|manage-company|platform-admin-panel/);
+  assert.doesNotMatch(html,/manage-integrations/);
   assert.match(html,/<h2>Shipment register<\/h2>/);
   assert.match(html,/<option value="approved">Approved<\/option>/);
   assert.match(html,/<option value="output_generated">Output generated<\/option>/);
@@ -258,19 +260,9 @@ test('validation endpoint checks permission, loads published profile and persist
   assert.equal(result.statusCode,200);assert.equal(rpcCall.name,'review_persist_validation_run');assert.equal(rpcCall.args.p_expected_revision,2);assert.equal(rpcCall.args.p_expected_revision_hash,'a'.repeat(64));assert.equal(rpcCall.args.p_issues.length,0);
 });
 
-test('validation profile endpoint requires tenant profile management permission',async()=>{
-  const result=await handleReviewApi({request:request(`/api/v1/tenants/${TENANT}/validation-profile`),userClientFactory:async()=>userClient({permission:false})});
-  assert.equal(result.statusCode,403);assert.equal(result.body.error,'PERMISSION_DENIED');
-});
-
-test('validation profile save is delegated to the privileged permission-checked RPC',async()=>{
-  let call;
-  const client=userClient();
-  client.from=(table)=>new Query(table==='role_permissions'?[{permission_code:'validation.manage_profile'}]:table==='tenant_memberships'?[{id:'44444444-4444-4444-8444-444444444444'}]:table==='membership_roles'?[{role_id:'55555555-5555-4555-8555-555555555555'}]:[]);
-  const result=await handleReviewApi({
-    request:request(`/api/v1/tenants/${TENANT}/validation-profile`,{method:'PUT',body:{name:'Uganda customer rules',rules:[{field_name:'bill_of_lading_number',rule_code:'required',severity:'blocker'}],publish:true}}),
-    userClientFactory:async()=>client,
-    adminClientFactory:async()=>({rpc:async(name,args)=>{call={name,args};return {data:{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',version:1,is_published:true},error:null};}}),
-  });
-  assert.equal(result.statusCode,200);assert.equal(call.name,'review_save_validation_profile');assert.equal(call.args.p_actor_user_id,USER);assert.equal(call.args.p_publish,true);
+test('legacy customer validation profile and calibration routes are redirected to platform administration',async()=>{
+  const profile=await handleReviewApi({request:request(`/api/v1/tenants/${TENANT}/validation-profile`),userClientFactory:async()=>userClient()});
+  const calibration=await handleReviewApi({request:request(`/api/v1/tenants/${TENANT}/extraction-calibration`),userClientFactory:async()=>userClient()});
+  assert.equal(profile.statusCode,403);assert.equal(profile.body.error,'PLATFORM_ADMIN_ACCESS_REQUIRED');
+  assert.equal(calibration.statusCode,403);assert.equal(calibration.body.error,'PLATFORM_ADMIN_ACCESS_REQUIRED');
 });

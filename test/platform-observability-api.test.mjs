@@ -5,7 +5,7 @@ const USER='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const env={PLATFORM_ADMIN_USER_IDS:USER};
 const request=(path,token='ok')=>({url:path,method:'GET',headers:token?{authorization:`Bearer ${token}`}:{},resume(){this.drained=true;}});
 const userFactory=async()=>({auth:{getUser:async()=>({data:{user:{id:USER}},error:null})}});
-function adminFactory(data={}){const calls=[];return {calls,from(table){calls.push(table);return {select(){return this;},order(){return this;},limit:async()=>({data:data[table]??[],error:null}),then(resolve){return Promise.resolve({count:data[table]?.length??0,error:null}).then(resolve);}};}};}
+function adminFactory(data={}){const calls=[];return {calls,from(table){calls.push(table);return {select(){return this;},order(){return this;},eq(){return this;},lt(){return this;},limit:async()=>({data:data[table]??[],error:null}),maybeSingle:async()=>({data:null,error:null}),then(resolve){return Promise.resolve({count:data[table]?.length??0,error:null}).then(resolve);}};}};}
 test('platform observability endpoints require authentication and platform allowlist',async()=>{
  const missing=await handlePlatformObservabilityApi({request:request('/api/v1/platform/audit',null),env,userClientFactory:userFactory});assert.equal(missing.statusCode,401);
  const denied=await handlePlatformObservabilityApi({request:request('/api/v1/platform/audit'),env:{PLATFORM_ADMIN_USER_IDS:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'},userClientFactory:userFactory});assert.equal(denied.statusCode,403);
@@ -36,12 +36,13 @@ test('processing metrics report persisted queue counts and avoid claiming worker
  function q(table){return {select(_fields,options){this.options=options;return this;},eq(k,v){this.filter=[k,v];return this;},lt(){this.expired=true;return this;},order(){return this;},limit(){return this;},maybeSingle:async()=>({data:table==='jobs'?{created_at:'2026-12-15T08:00:00Z'}:null,error:null}),then(resolve){calls.push([table,this.filter?.[1]]);return Promise.resolve({count:table==='jobs'?(this.expired?4:({queued:2,leased:1,succeeded:8,retry_wait:3,dead_letter:1,cancelled:0}[this.filter?.[1]]??0)):4,error:null}).then(resolve);}};}
  const admin={from:table=>q(table)};
  const result=await handlePlatformObservabilityApi({request:request('/api/v1/platform/processing'),env,userClientFactory:userFactory,adminClientFactory:async()=>admin});
- assert.equal(result.statusCode,200);assert.equal(result.body.jobs.counts.queued,2);assert.equal(result.body.jobs.expired_leases,4);assert.equal(result.body.intake_receipts.available,true);assert.equal(result.body.worker.status,'not_verified_by_api_process');assert.match(result.body.note,/do not prove worker execution/);
+ assert.equal(result.statusCode,200);assert.equal(result.body.jobs.counts.queued,2);assert.equal(result.body.jobs.expired_leases,4);assert.equal(result.body.intake_receipts.available,true);assert.equal(result.body.worker.status,'no_recent_heartbeat');assert.equal(result.body.worker.heartbeat_available,true);assert.match(result.body.note,/does not prove successful OCR/);
 });
 test('processing console source renders queue, receipt and recent-job metrics',async()=>{
  const {readFile}=await import('node:fs/promises');
  const html=await readFile(new URL('../public/admin.html',import.meta.url),'utf8');
  const js=await readFile(new URL('../public/admin.js',import.meta.url),'utf8');
- assert.match(html,/id="processing-job-counts"/);assert.match(html,/id="processing-receipt-counts"/);assert.match(html,/id="processing-recent-jobs"/);
- assert.match(js,/async function loadProcessingConsole/);assert.match(js,/api\('\/api\/v1\/platform\/processing'\)/);
+ assert.match(html,/id="processing-worker-status"/);assert.match(html,/id="processing-job-counts"/);assert.match(html,/id="processing-receipt-counts"/);assert.match(html,/id="processing-recent-jobs"/);
+ assert.match(js,/async function loadProcessingConsole/);assert.match(js,/heartbeat_age_seconds/);assert.match(js,/api\('\/api\/v1\/platform\/processing'\)/);
 });
+
