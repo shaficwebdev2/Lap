@@ -549,3 +549,34 @@ body.company-drawer-open{overflow:hidden}
   .tenant-switcher select{width:100%;min-width:0;max-width:none}
 }
 .overview-link span{display:inline;margin-left:3px;color:inherit;font-size:inherit;line-height:inherit}
+
+/* Lap visual refresh — shared jade identity for the company workspace. */
+:root{--ink:#172d35;--muted:#647981;--line:#dce8e8;--brand:#147d78;--brand-strong:#106b67;--surface:#fff;--canvas:#f3f7f7;--focus:#e3a43b;color-scheme:light}
+body{background:radial-gradient(ellipse at 86% -8%,rgba(54,166,153,.12),transparent 34rem),var(--canvas);color:var(--ink)}
+.topbar{background:linear-gradient(115deg,#102b35 0%,#17434b 100%);box-shadow:0 7px 24px rgba(13,42,49,.16)}
+.topbar-brand img{filter:drop-shadow(0 5px 12px rgba(0,0,0,.18))}
+.panel{border-color:var(--line);box-shadow:0 8px 26px rgba(22,55,60,.055);transition:box-shadow .2s ease,border-color .2s ease}
+.panel:hover{border-color:#c9dddd;box-shadow:0 12px 32px rgba(22,55,60,.075)}
+button{background:linear-gradient(135deg,#168b83,#116e69);box-shadow:0 3px 9px rgba(20,125,120,.10);transition:background .18s ease,box-shadow .18s ease,transform .18s ease,filter .18s ease}
+button:hover{background:linear-gradient(135deg,#117b75,#0e625f);box-shadow:0 6px 15px rgba(20,125,120,.17);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.secondary,.quiet{background:#e8f2f0;color:#185b58;box-shadow:none}
+.secondary:hover,.quiet:hover{background:#dcece9;color:#124b49}
+.danger{background:#a84742;box-shadow:none}.danger:hover{background:#923a36}
+input:focus,select:focus,textarea:focus{border-color:#49a99e;box-shadow:0 0 0 3px rgba(42,157,146,.13);outline:0}
+.queue-item{transition:border-color .18s ease,background .18s ease,box-shadow .18s ease,transform .18s ease}
+.queue-item:hover{border-color:#a8d1cb;background:#f7fbfa;transform:translateY(-1px)}
+.queue-item.active{border-color:#36a69a;background:#edf8f6;box-shadow:inset 3px 0 #168b83}
+.company-navigation button{transition:background .18s ease,color .18s ease,transform .18s ease}
+.company-navigation button:hover{transform:translateX(2px)}
+.company-navigation button.active,.company-navigation button[aria-current=page]{background:#e4f3f0;color:#126b67;border-color:#c8e4df}
+.field-card{border-bottom-color:#e8f0ef}
+.field-evidence{background:#f3f8f7;border:1px solid #e5efed}
+.document-card,.subpanel{border-color:#e0ebea}
+.count,.state{background:#e7f2f0;color:#245d5b}
+.notice{background:#153943;border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(12px)}
+.company-view:not([hidden]),#workspace:not([hidden]) .workspace-grid{animation:lap-company-enter .32s cubic-bezier(.2,.75,.25,1) both}
+.login-panel{border-color:#dce8e8;box-shadow:0 18px 48px rgba(19,53,58,.09)}
+@keyframes lap-company-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover){.document-card{transition:border-color .18s ease,box-shadow .18s ease}.document-card:hover{border-color:#c5ded9;box-shadow:0 5px 14px rgba(22,55,60,.05)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

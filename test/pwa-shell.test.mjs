@@ -126,3 +126,58 @@ test('every service-worker shell asset and every page-referenced brand asset has
     }
   }
 });
+
+test('platform admin and company workspace are separate installable PWAs with isolated scopes', async () => {
+  const adminManifest = JSON.parse(await read('../public/admin-manifest.webmanifest'));
+  const reviewManifest = JSON.parse(await read('../public/review-manifest.webmanifest'));
+  assert.equal(adminManifest.name, 'Lap Platform Admin');
+  assert.equal(adminManifest.start_url, '/admin');
+  assert.equal(adminManifest.scope, '/admin');
+  assert.equal(reviewManifest.name, 'Lap Company Workspace');
+  assert.equal(reviewManifest.start_url, '/review');
+  assert.equal(reviewManifest.scope, '/review');
+  assert.notEqual(adminManifest.id, reviewManifest.id);
+
+  const admin = await read('../public/admin.html');
+  const review = await read('../public/review.html');
+  assert.match(admin, /rel="manifest" href="\/admin-manifest\.webmanifest"/);
+  assert.match(review, /rel="manifest" href="\/review-manifest\.webmanifest"/);
+  assert.match(admin, /admin-pwa\.js/);
+  assert.match(review, /review-pwa\.js/);
+
+  const adminRegistration = await read('../public/admin-pwa.js');
+  const reviewRegistration = await read('../public/review-pwa.js');
+  assert.match(adminRegistration, /register\('\/admin-sw\.js', \{ scope: '\/admin' \}\)/);
+  assert.match(reviewRegistration, /register\('\/review-sw\.js', \{ scope: '\/review' \}\)/);
+
+  const adminWorker = await read('../public/admin-sw.js');
+  const reviewWorker = await read('../public/review-sw.js');
+  assert.match(adminWorker, /lap-platform-admin-shell-v1/);
+  assert.match(reviewWorker, /lap-company-workspace-shell-v1/);
+  for (const worker of [adminWorker, reviewWorker]) {
+    assert.match(worker, /fetch\(request\)\.catch/);
+    assert.doesNotMatch(worker, /cache\.put\(request/);
+    assert.doesNotMatch(worker, /localStorage|sessionStorage/);
+  }
+
+  const server = await read('../src/server.mjs');
+  for (const route of ['/admin-manifest.webmanifest', '/review-manifest.webmanifest', '/admin-sw.js', '/review-sw.js', '/admin-pwa.js', '/review-pwa.js']) {
+    assert.ok(server.includes(`'${route}':`), `${route} must be served from the repository root`);
+  }
+});
+
+test('platform and company workspace documents remain distinct server entry points', async () => {
+  const server = await read('../src/server.mjs');
+  assert.match(server, /'\/admin': \['public\/admin\.html'/);
+  assert.match(server, /'\/review': \['public\/review\.html'/);
+  assert.match(server, /'\/admin\.js': \['public\/admin\.js'/);
+  assert.match(server, /'\/review\.js': \['public\/review\.js'/);
+  assert.match(server, /url\.pathname === '\/admin' \? 'platform-admin' : url\.pathname === '\/review' \? 'company-workspace'/);
+  assert.match(server, /privateWorkspaceAssets\.has\(url\.pathname\) \? 'no-store'/);
+  const admin = await read('../public/admin.html');
+  const review = await read('../public/review.html');
+  assert.match(admin, /LAP · PRIVATE CONTROL PLANE/);
+  assert.match(review, /LAP WORKSPACE/);
+  assert.doesNotMatch(admin, /id="workspace" aria-label="Company operations workspace"/);
+  assert.doesNotMatch(review, /id="page-overview" class="page active"/);
+});

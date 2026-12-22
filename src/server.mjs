@@ -18,6 +18,7 @@ import { handleCompanyConfigurationApi } from './http/company-configuration-api.
 import { handleFormatOnboardingApi } from './http/format-onboarding-api.mjs';
 import { handlePlatformFormatOnboardingApi } from './http/platform-format-onboarding-api.mjs';
 import { handlePlatformOutputProfilesApi } from './http/platform-output-profiles-api.mjs';
+import { handlePlatformValidationProfilesApi } from './http/platform-validation-profiles-api.mjs';
 import { handlePlatformProspectsApi } from './http/platform-prospects-api.mjs';
 import { handlePlatformDemoUploadApi } from './http/platform-demo-upload-api.mjs';
 import { handlePlatformDemoDocumentsApi } from './http/platform-demo-documents-api.mjs';
@@ -54,6 +55,12 @@ const server = createServer(async (req, res) => {
       '/index.html': ['public/index.html', 'text/html; charset=utf-8'],
       '/manifest.webmanifest': ['public/manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
       '/sw.js': ['public/sw.js', 'text/javascript; charset=utf-8'],
+      '/admin-manifest.webmanifest': ['public/admin-manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
+      '/review-manifest.webmanifest': ['public/review-manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
+      '/admin-sw.js': ['public/admin-sw.js', 'text/javascript; charset=utf-8'],
+      '/review-sw.js': ['public/review-sw.js', 'text/javascript; charset=utf-8'],
+      '/admin-pwa.js': ['public/admin-pwa.js', 'text/javascript; charset=utf-8'],
+      '/review-pwa.js': ['public/review-pwa.js', 'text/javascript; charset=utf-8'],
       '/offline.html': ['public/offline.html', 'text/html; charset=utf-8'],
       '/home.css': ['public/home.css', 'text/css; charset=utf-8'],
       '/home.js': ['public/home.js', 'text/javascript; charset=utf-8'],
@@ -77,8 +84,10 @@ const server = createServer(async (req, res) => {
     if (req.method === 'GET' && staticFiles[url.pathname]) {
       const [file, contentType] = staticFiles[url.pathname];
       const bytes = await readFile(new URL(`../${file}`, import.meta.url));
-      const cacheControl = url.pathname === '/sw.js' || url.pathname === '/manifest.webmanifest' ? 'no-cache' : (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/') || url.pathname === '/favicon.ico' || url.pathname.endsWith('.svg') ? 'public, max-age=86400' : 'no-cache');
-      res.writeHead(200, { 'content-type': contentType, 'cache-control': cacheControl, 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.supabase.co data:; connect-src 'self' https://*.supabase.co; frame-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" });
+      const privateWorkspaceAssets = new Set(['/admin', '/review', '/admin.js', '/review.js']);
+      const cacheControl = privateWorkspaceAssets.has(url.pathname) ? 'no-store' : (url.pathname.endsWith('.webmanifest') || url.pathname.endsWith('-sw.js') || url.pathname === '/sw.js' ? 'no-cache' : (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/') || url.pathname === '/favicon.ico' || url.pathname.endsWith('.svg') ? 'public, max-age=86400' : 'no-cache'));
+      const workspaceHeader = url.pathname === '/admin' ? 'platform-admin' : url.pathname === '/review' ? 'company-workspace' : null;
+      res.writeHead(200, { 'content-type': contentType, 'cache-control': cacheControl, ...(workspaceHeader ? { 'x-lap-workspace': workspaceHeader } : {}), 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.supabase.co data:; connect-src 'self' https://*.supabase.co; frame-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" });
       res.end(bytes);
       return;
     }
@@ -114,6 +123,12 @@ const server = createServer(async (req, res) => {
     }
     if (url.pathname === '/api/v1/platform/prospects' || /^\/api\/v1\/platform\/(?:prospects\/[0-9a-f-]{36}(?:\/(?:notes|consent|demo-workspaces))?|prospect-consents\/[0-9a-f-]{36}\/withdraw|demo-workspaces\/[0-9a-f-]{36}\/activate)$/.test(url.pathname)) {
       const result = await handlePlatformProspectsApi({ request: req });
+      res.writeHead(result.statusCode, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(result.body));
+      return;
+    }
+    if (/^\/api\/v1\/platform\/tenants\/[0-9a-f-]{36}\/(?:validation-profiles|extraction-calibration)$/.test(url.pathname)) {
+      const result = await handlePlatformValidationProfilesApi({ request: req });
       res.writeHead(result.statusCode, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify(result.body));
       return;
