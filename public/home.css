@@ -16,3 +16,26 @@ body{background:var(--lap-canvas);color:var(--lap-ink)}.choice{border-color:var(
 
 /* Brand — supplied LAP lockup is the hero logo; header only carries the install button */
 .top{justify-content:flex-end}.hero{padding-top:12px}.hero-logo{display:block;width:clamp(140px,38vw,230px);height:auto;margin:0 auto 18px}
+
+/* Phase 202 — the public entry now shares the Lap midnight + jade identity. */
+:root{--lap-ink:#18333a;--lap-teal:#16877f;--lap-line:#dce9e7;--lap-canvas:#f2f7f6;--lap-gold:#e6b85a;--lap-ease:cubic-bezier(.2,.75,.25,1)}
+body{background:radial-gradient(ellipse at 82% 0%,rgba(45,164,151,.12),transparent 34rem),linear-gradient(180deg,#f8fbfa 0%,#eef5f3 100%);color:var(--lap-ink)}
+.shell{max-width:1180px;padding-top:clamp(20px,4vw,42px)}
+.hero{padding-top:clamp(20px,4vw,48px)}.hero h1{color:#15383e;letter-spacing:-.055em}.hero p{color:#60777a;line-height:1.7}
+.accent{background:linear-gradient(90deg,#16877f,#e6b85a);width:88px;height:4px}
+.choices{gap:22px;margin-top:34px}
+.choice{position:relative;isolation:isolate;overflow:hidden;min-height:270px;padding:clamp(23px,3vw,34px);border-color:#d9e8e4;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#f9fcfb 100%);box-shadow:0 12px 34px rgba(18,55,58,.07);transition:transform 260ms var(--lap-ease),box-shadow 260ms var(--lap-ease),border-color 260ms ease}
+.choice:after{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-110px;bottom:-150px;border-radius:50%;background:radial-gradient(circle,rgba(39,159,147,.14),transparent 68%);transition:transform 400ms var(--lap-ease)}
+.choice:hover{transform:translateY(-5px);border-color:#b9d9d1;box-shadow:0 20px 48px rgba(18,55,58,.12)}.choice:hover:after{transform:scale(1.35)}
+.choice.admin{background:linear-gradient(145deg,#102b35 0%,#17434a 72%,#1b5552 100%);border-color:#17434a;box-shadow:0 16px 38px rgba(12,43,50,.18)}
+.choice.admin:after{background:radial-gradient(circle,rgba(94,209,192,.22),transparent 68%)}
+.symbol{width:56px;height:56px;border-radius:17px;background:#e5f4f0;color:#147d78;box-shadow:inset 0 0 0 1px rgba(20,125,120,.06);transition:transform 260ms var(--lap-ease)}
+.choice:hover .symbol{transform:translateY(-2px) rotate(-3deg)}.admin .symbol{background:rgba(255,255,255,.12);color:#a4e5d9}
+.choice h2{color:#183c42;letter-spacing:-.03em}.admin h2{color:#fff}.choice p{color:#667e80;line-height:1.65}.admin p{color:#d1e5e0}.open{color:#147d78}.admin .open{color:#f0cc7b}
+.install{background:linear-gradient(135deg,#1b988d,#116d68);border-radius:11px;box-shadow:0 5px 14px rgba(20,125,120,.17);transition:transform 160ms var(--lap-ease),box-shadow 160ms ease}.install:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(20,125,120,.22)}
+.trust{color:#60777a}.trust span:before{color:#16877f}.foot{border-color:#dce9e7;color:#829493}
+:where(a,button):focus-visible{outline:3px solid var(--lap-gold);outline-offset:4px;box-shadow:0 0 0 4px rgba(230,184,90,.16)}
+.hero,.choices,.trust{animation:lap-home-enter 420ms var(--lap-ease) both}.choices{animation-delay:70ms}.trust{animation-delay:130ms}
+@keyframes lap-home-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:640px){.shell{padding-top:18px}.hero{padding-top:24px}.choices{gap:14px;margin-top:22px}.choice{min-height:215px;border-radius:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}}

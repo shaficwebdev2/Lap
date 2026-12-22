@@ -28,6 +28,7 @@ import { handlePlatformDemoReleaseApi } from './http/platform-demo-release-api.m
 import { handlePlatformObservabilityApi } from './http/platform-observability-api.mjs';
 import { handlePlatformControlApi } from './http/platform-control-api.mjs';
 import { isReviewApiPath, isNotificationApiPath } from './http/route-matches.mjs';
+import { getStaticSecurityHeaders } from './core/http-security-headers.mjs';
 
 const port = Number(process.env.PORT ?? 3000);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('INVALID_PORT');
@@ -87,7 +88,7 @@ const server = createServer(async (req, res) => {
       const privateWorkspaceAssets = new Set(['/admin', '/review', '/admin.js', '/review.js']);
       const cacheControl = privateWorkspaceAssets.has(url.pathname) ? 'no-store' : (url.pathname.endsWith('.webmanifest') || url.pathname.endsWith('-sw.js') || url.pathname === '/sw.js' ? 'no-cache' : (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/brand/') || url.pathname === '/favicon.ico' || url.pathname.endsWith('.svg') ? 'public, max-age=86400' : 'no-cache'));
       const workspaceHeader = url.pathname === '/admin' ? 'platform-admin' : url.pathname === '/review' ? 'company-workspace' : null;
-      res.writeHead(200, { 'content-type': contentType, 'cache-control': cacheControl, ...(workspaceHeader ? { 'x-lap-workspace': workspaceHeader } : {}), 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY', 'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://*.supabase.co data:; connect-src 'self' https://*.supabase.co; frame-src https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'" });
+      res.writeHead(200, { 'content-type': contentType, 'cache-control': cacheControl, ...getStaticSecurityHeaders(), ...(workspaceHeader ? { 'x-lap-workspace': workspaceHeader } : {}) });
       res.end(bytes);
       return;
     }

@@ -7,7 +7,7 @@ const js = await readFile(new URL('../public/review.js', import.meta.url), 'utf8
 const css = await readFile(new URL('../public/review.css', import.meta.url), 'utf8');
 
 test('inbox-linked shipment opens the visible shipment workspace before loading its detail', () => {
-  assert.match(js, /async function openShipment\(id\)\{if\(activeCompanyView==='inbox'\|\|activeCompanyView==='overview'\)await setCompanyView\('shipments'\);/);
+  assert.match(js, /async function openShipment\(id\)\{const contextVersion=workspaceContextVersion,tenantId=selectedTenant,requestVersion=\+\+shipmentRequestVersion;if\(!tenantId\)return;if\(activeCompanyView==='inbox'\|\|activeCompanyView==='overview'\)await setCompanyView\('shipments'\);/);
   assert.match(js, /data-inbox-shipment/);
 });
 

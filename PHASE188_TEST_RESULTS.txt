@@ -1,0 +1,28 @@
+Lap Phase 188 — verification results
+Date: 22 December 2026
+Base: Phase 187 Admin Onboarding Process source package
+
+Automated tests:
+- npm test
+- 742 tests discovered
+- 741 passed
+- 0 failed
+- 1 skipped (external Certificate of Origin benchmark PDF is not present)
+
+Source checks:
+- npm run check: 271 JavaScript files syntax-checked; 0 failed
+- node --check public/review.js: passed
+- node --check public/admin.js: passed
+
+Phase 188 scope:
+- Stale company-context responses are ignored after workspace changes.
+- Shipment detail and shipment exception requests are guarded against stale selections.
+- Manual upload batches remain pinned to the company selected when the batch begins.
+- Upload idempotency retry state is scoped by company plus file fingerprint.
+- Tenant permission responses from a prior workspace cannot overwrite current UI permissions.
+
+Limitations:
+- Automated tests and source checks are local; no authenticated live browser session was available for this phase.
+- No live two-tenant isolation test, real storage upload, malware scan, worker processing, provider delivery, OCR benchmark, database concurrency test, or customs acceptance test was performed.
+- No database migration, credential change, GitHub push, or Render deployment was performed.
+- This phase is a safety foundation, not completion certification for all /review or /admin features.

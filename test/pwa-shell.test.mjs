@@ -8,7 +8,7 @@ test('PWA manifest defines one installable application and required icon sizes',
   const manifest = JSON.parse(await read('../public/manifest.webmanifest'));
   assert.equal(manifest.name, 'Lap Logistics Operations');
   assert.equal(manifest.short_name, 'Lap');
-  assert.equal(manifest.theme_color, '#102b55');
+  assert.equal(manifest.theme_color, '#102b35');
   assert.equal(manifest.start_url, '/?source=pwa');
   assert.equal(manifest.scope, '/');
   assert.equal(manifest.display, 'standalone');
@@ -180,4 +180,33 @@ test('platform and company workspace documents remain distinct server entry poin
   assert.match(review, /LAP WORKSPACE/);
   assert.doesNotMatch(admin, /id="workspace" aria-label="Company operations workspace"/);
   assert.doesNotMatch(review, /id="page-overview" class="page active"/);
+});
+
+test('admin and company service workers have separate caches and only provide an offline navigation fallback', async () => {
+  const adminWorker = await read('../public/admin-sw.js');
+  const reviewWorker = await read('../public/review-sw.js');
+  assert.match(adminWorker, /lap-platform-admin-shell-v1/);
+  assert.match(adminWorker, /lap-platform-admin-shell-/);
+  assert.match(reviewWorker, /lap-company-workspace-shell-v1/);
+  assert.match(reviewWorker, /lap-company-workspace-shell-/);
+  assert.doesNotMatch(adminWorker, /lap-company-workspace-shell/);
+  assert.doesNotMatch(reviewWorker, /lap-platform-admin-shell/);
+  for (const [name, worker] of [['admin', adminWorker], ['review', reviewWorker]]) {
+    assert.match(worker, /request\.method !== 'GET'/);
+    assert.match(worker, /url\.origin !== self\.location\.origin/);
+    assert.match(worker, /request\.mode === 'navigate'/);
+    assert.match(worker, /fetch\(request\)\.catch/);
+    assert.match(worker, /cache\.add\('\/offline\.html'\)/);
+    assert.doesNotMatch(worker, /cache\.put\(request|cache\.put\(url/);
+    assert.doesNotMatch(worker, /caches\.match\(request/);
+    assert.ok(worker.includes('self.clients.claim'), `${name} worker should claim its own scope`);
+  }
+});
+
+test('private workspace HTML and JavaScript are explicitly no-store at the server boundary', async () => {
+  const server = await read('../src/server.mjs');
+  assert.match(server, /privateWorkspaceAssets = new Set\(\['\/admin', '\/review', '\/admin\.js', '\/review\.js'\]\)/);
+  assert.match(server, /privateWorkspaceAssets\.has\(url\.pathname\) \? 'no-store'/);
+  assert.match(server, /'\/admin': \['public\/admin\.html'/);
+  assert.match(server, /'\/review': \['public\/review\.html'/);
 });

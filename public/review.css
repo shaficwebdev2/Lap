@@ -580,3 +580,66 @@ input:focus,select:focus,textarea:focus{border-color:#49a99e;box-shadow:0 0 0 3p
 @keyframes lap-company-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(hover:hover){.document-card{transition:border-color .18s ease,box-shadow .18s ease}.document-card:hover{border-color:#c5ded9;box-shadow:0 5px 14px rgba(22,55,60,.05)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Phase 189 — restrained, accessible interaction motion for the company workspace. */
+.notice{display:block;opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,10px,0) scale(.985);transition:opacity .2s ease,transform .2s cubic-bezier(.2,.75,.25,1),visibility .2s}
+.notice.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0) scale(1)}
+.review-panel > .shipment-head,.review-panel > .review-summary-strip,.review-panel > .review-layout,.review-panel > .subpanel,.review-panel > .table-wrap,.review-panel > .queue-pagination{animation:lap-content-enter .24s cubic-bezier(.2,.75,.25,1) both}
+.review-panel > :nth-child(2){animation-delay:25ms}.review-panel > :nth-child(3){animation-delay:45ms}.review-panel > :nth-child(4){animation-delay:65ms}
+.queue-item{will-change:transform}.queue-item:focus-visible{transform:translateY(-1px)}
+.overview-card,.overview-shortcut,.field-evidence,.document-card{transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.overview-card:hover,.overview-shortcut:hover{transform:translateY(-2px)}
+.app-action-dialog[open]{animation:lap-dialog-enter .18s cubic-bezier(.2,.75,.25,1) both}
+.app-action-dialog::backdrop{background:rgba(8,24,36,.42);backdrop-filter:blur(2px)}
+@keyframes lap-content-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lap-dialog-enter{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.notice,.review-panel > *, .app-action-dialog[open],.overview-card,.overview-shortcut,.field-evidence,.document-card,.queue-item{animation:none!important;transition:none!important;transform:none!important}}
+
+/* Phase 202 — unified Lap frontend design system and motion language. */
+:root{--lap-ink:#18333a;--lap-muted:#687e82;--lap-line:#dce9e7;--lap-canvas:#f2f7f6;--lap-surface:#fff;--lap-teal:#16877f;--lap-teal-deep:#106b66;--lap-teal-soft:#e7f4f1;--lap-gold:#e6b85a;--lap-shadow-sm:0 3px 12px rgba(18,55,58,.045);--lap-shadow-md:0 12px 34px rgba(18,55,58,.075);--lap-ease:cubic-bezier(.2,.75,.25,1);--lap-fast:160ms;--lap-mid:240ms}
+html{scroll-behavior:smooth;scroll-padding-top:104px}
+body{background:radial-gradient(ellipse at 86% -10%,rgba(45,164,151,.10),transparent 36rem),linear-gradient(180deg,#f7faf9 0%,var(--lap-canvas) 100%);color:var(--lap-ink);-webkit-font-smoothing:antialiased}
+.topbar{background:linear-gradient(112deg,#102b35 0%,#17434a 68%,#1a5553 100%);box-shadow:0 8px 28px rgba(13,42,49,.16);border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(16px)}
+.topbar h1{letter-spacing:-.04em}.topbar .eyebrow{color:#9fd8ce;letter-spacing:.19em}.identity{color:#d3e6e2}
+main{margin-top:clamp(14px,2.3vw,26px)}
+.panel{border-color:var(--lap-line);border-radius:15px;box-shadow:var(--lap-shadow-sm);transition:border-color var(--lap-mid) var(--lap-ease),box-shadow var(--lap-mid) var(--lap-ease),transform var(--lap-mid) var(--lap-ease)}
+.panel:hover{border-color:#c5ded9;box-shadow:var(--lap-shadow-md)}
+.login-panel{background:linear-gradient(150deg,#fff 0%,#fbfdfc 100%);box-shadow:0 20px 58px rgba(19,53,58,.09);border-color:#d7e8e3;border-radius:20px}
+.login-panel h2{color:#173a40;letter-spacing:-.035em}
+.company-navigation{gap:6px}
+.company-navigation button{border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.72);color:#49666a;transition:background var(--lap-mid) ease,color var(--lap-mid) ease,border-color var(--lap-mid) ease,transform var(--lap-mid) var(--lap-ease),box-shadow var(--lap-mid) ease}
+.company-navigation button:hover{background:#edf7f4;border-color:#d4e9e3;color:#126e68;transform:translateY(-1px)}
+.company-navigation button.active,.company-navigation button[aria-current=page]{background:linear-gradient(135deg,#e5f4f0,#f1f9f6);border-color:#c9e4dc;color:#116f69;box-shadow:inset 0 -2px #56b7a8}
+.toolbar{border-color:#dce9e6;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);box-shadow:var(--lap-shadow-sm)}
+button{border-radius:10px;background:linear-gradient(135deg,#1b988d,#116d68);box-shadow:0 4px 12px rgba(20,125,120,.12);transition:background var(--lap-fast) ease,border-color var(--lap-fast) ease,box-shadow var(--lap-fast) ease,transform var(--lap-fast) var(--lap-ease),color var(--lap-fast) ease}
+button:hover:not(:disabled){background:linear-gradient(135deg,#16877f,#0d625e);box-shadow:0 7px 17px rgba(20,125,120,.18);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+.secondary,.quiet{background:#eaf4f1;color:#185e5a;border:1px solid #d8eae5;box-shadow:none}.secondary:hover:not(:disabled),.quiet:hover:not(:disabled){background:#deefea;color:#124f4c;border-color:#c5e1d9}
+.danger{background:#a84742;box-shadow:none}.danger:hover:not(:disabled){background:#913b37}
+input,select,textarea{border-color:#cbded9;border-radius:9px;transition:border-color var(--lap-fast) ease,box-shadow var(--lap-fast) ease,background var(--lap-fast) ease}
+input:focus,select:focus,textarea:focus{border-color:#42a99c;box-shadow:0 0 0 4px rgba(42,157,146,.12);outline:0}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid #e6b85a;outline-offset:3px;box-shadow:0 0 0 4px rgba(230,184,90,.16)}
+.workspace-grid{gap:18px}.queue-panel,.review-panel{border-radius:15px}.queue-panel{box-shadow:var(--lap-shadow-sm)}
+.queue-item{border-color:#e0ece8;border-radius:11px;background:linear-gradient(145deg,#fff,#fcfefd);transition:border-color var(--lap-mid) ease,background var(--lap-mid) ease,box-shadow var(--lap-mid) ease,transform var(--lap-mid) var(--lap-ease)}
+.queue-item:hover{border-color:#a8d1c9;background:#f7fbfa;box-shadow:0 5px 15px rgba(22,75,70,.055);transform:translateY(-2px)}
+.queue-item.active{border-color:#55b5a8;background:#edf8f5;box-shadow:inset 3px 0 #168b83,0 4px 14px rgba(22,100,90,.06)}
+.subpanel,.document-card{border-color:#e0ece8;border-radius:12px;background:#fff;transition:border-color var(--lap-mid) ease,box-shadow var(--lap-mid) ease}
+.document-card:hover{border-color:#c6e0d9;box-shadow:0 5px 15px rgba(22,75,70,.05)}
+.document-preview{border-color:#d9e7e3;border-radius:10px;background:linear-gradient(145deg,#f5f9f7,#edf4f1)}
+.field-evidence,.canonical-data{border-color:#e2eeea;background:#f4f9f7;border-radius:9px;color:#4b6665}
+.field-state,.count,.state{background:#e7f3f0;color:#245d5b;border-radius:30px}
+.issue,.conflict{border-radius:10px}.notice{background:rgba(16,57,67,.96);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(16px);box-shadow:0 14px 38px rgba(8,29,35,.22);border-radius:12px}
+.overview-card,.overview-shortcut{border:1px solid var(--lap-line);border-radius:13px;transition:transform var(--lap-mid) var(--lap-ease),box-shadow var(--lap-mid) ease,border-color var(--lap-mid) ease,background var(--lap-mid) ease}
+.overview-card:hover,.overview-shortcut:hover{transform:translateY(-2px);border-color:#c4dfd8;box-shadow:var(--lap-shadow-sm)}
+.company-view:not([hidden]){animation:lap-view-enter 320ms var(--lap-ease) both}
+#workspace:not([hidden]) .workspace-grid{animation:lap-view-enter 360ms var(--lap-ease) both}
+.review-panel>.shipment-head,.review-panel>.review-summary-strip,.review-panel>.review-layout,.review-panel>.subpanel,.review-panel>.table-wrap,.review-panel>.queue-pagination{animation:lap-content-enter 280ms var(--lap-ease) both}
+.review-panel>.shipment-head{animation-delay:0ms}.review-panel>.review-summary-strip{animation-delay:35ms}.review-panel>.review-layout{animation-delay:65ms}
+.app-action-dialog[open]{animation:lap-dialog-enter 220ms var(--lap-ease) both}.app-action-dialog::backdrop{background:rgba(8,29,35,.48);backdrop-filter:blur(4px)}
+.notice{opacity:0;visibility:hidden;pointer-events:none;transform:translate3d(0,12px,0) scale(.985);transition:opacity 220ms ease,transform 220ms var(--lap-ease),visibility 220ms}.notice.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate3d(0,0,0) scale(1)}
+@keyframes lap-view-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lap-content-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lap-dialog-enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(hover:hover){.field-card{transition:background var(--lap-fast) ease}.field-card:hover{background:rgba(235,247,243,.42)}}
+@media(max-width:760px){main{width:calc(100% - 20px);margin-top:14px}.topbar{padding-top:max(13px,env(safe-area-inset-top));border-radius:0 0 15px 15px}.company-navigation{border-radius:14px}.toolbar{box-shadow:var(--lap-shadow-sm)}.queue-panel,.review-panel{border-radius:13px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}}

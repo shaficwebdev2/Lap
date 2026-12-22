@@ -9,8 +9,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#f4f8ff",
-  "theme_color": "#102b55",
+  "background_color": "#f2f7f6",
+  "theme_color": "#102b35",
   "categories": ["business", "productivity"],
   "shortcuts": [
     {"name": "Company workspace", "short_name": "Workspace", "url": "/review", "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"}]}

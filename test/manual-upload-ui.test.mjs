@@ -12,7 +12,7 @@ test('company workspace exposes authenticated, bounded, idempotent manual docume
   assert.match(js, /'Idempotency-Key':pending\.requestId/);
   assert.match(js, /'X-File-Name':encodeURIComponent\(file\.name\)/);
   assert.match(js, /pendingManualUpload = new Map/);
-  assert.match(js, /pendingManualUpload\.get\(fingerprint\)/);
+  assert.match(js, /pendingManualUpload\.get\(pendingKey\)/);
   assert.match(js, /crypto\.subtle\.digest\('SHA-256'/);
   assert.match(js, /pending\.accepted=true/);
   assert.match(js, /Keep the same files selected and retry/);

@@ -19,7 +19,8 @@
     "test:dataset:manifest": "node scripts/verify-cargo-manifest-dataset.mjs",
     "test:dataset:delivery-order": "node scripts/verify-delivery-order-dataset.mjs",
     "test:dataset:certificate-of-origin": "node scripts/verify-certificate-of-origin-dataset.mjs",
-    "release:preflight": "node scripts/release-preflight.mjs"
+    "release:preflight": "node scripts/release-preflight.mjs",
+    "release:acceptance": "node scripts/release-acceptance.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.57.0"

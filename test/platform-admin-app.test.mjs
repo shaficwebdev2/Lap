@@ -30,6 +30,21 @@ test('admin app exposes distinct application modules and settings pages', async 
   }
 });
 
+test('platform admin provides a structured onboarding pipeline and full customer journey map', async () => {
+  const html = await read('public/admin.html');
+  const js = await read('public/admin.js');
+  const css = await read('public/admin.css');
+  assert.match(html, /id="page-onboarding"/);
+  assert.match(html, /data-page="onboarding"/);
+  assert.match(html, /End-to-end customer journey/);
+  for (const id of ['onboarding-setup-count','onboarding-pending-count','onboarding-blocked-count','onboarding-active-count','onboarding-pipeline-list','onboarding-filter']) assert.match(html,new RegExp(`id="${id}"`),id);
+  for (const stage of ['company_details','users_and_roles','document_intake','output_formats','sample_validation','customer_acceptance']) assert.ok(js.includes(`${stage}:`),stage);
+  assert.match(js, /platform\/tenants\/\$\{state\.companyId\}\/onboarding/);
+  assert.match(js, /data-open-onboarding/);
+  assert.match(css, /\.onboarding-journey/);
+  assert.match(css, /@media\(max-width:780px\)/);
+});
+
 test('admin company onboarding and prospect creation call existing platform APIs', async () => {
   const js = await read('public/admin.js');
   assert.match(js, /api\('\/api\/v1\/platform\/tenants',\{method:'POST'/);

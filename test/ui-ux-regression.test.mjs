@@ -40,3 +40,18 @@ test('static HTML does not contain duplicate element IDs', () => {
   const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
   assert.deepEqual(duplicates, []);
 });
+
+test('company workspace ignores stale tenant responses after a workspace switch', () => {
+  assert.match(js, /workspaceContextVersion/);
+  assert.match(js, /isCurrentWorkspaceContext\(contextVersion,tenantId\)/);
+  assert.match(js, /if\(!isCurrentWorkspaceContext\(contextVersion,tenantId\)\)return/);
+  assert.match(js, /shipmentRequestVersion/);
+  assert.match(js, /requestVersion!==shipmentRequestVersion/);
+});
+
+test('manual upload remains pinned to its original tenant and scopes retry keys by tenant', () => {
+  assert.match(js, /const tenantId=selectedTenant,contextVersion=workspaceContextVersion/);
+  assert.match(js, /fetch\(`\/api\/v1\/tenants\/\$\{tenantId\}\/uploads`/);
+  assert.match(js, /const pendingKey=`\$\{tenantId\}:\$\{fingerprint\}`/);
+  assert.match(js, /if\(interrupted\|\|!isCurrentWorkspaceContext\(contextVersion,tenantId\)\)return/);
+});

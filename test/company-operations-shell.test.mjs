@@ -11,7 +11,7 @@ test('company workspace has dedicated operational navigation, overview and inbox
 test('company Outputs workspace is a generated-file register with permission-aware downloads only',async()=>{
  const js=await readFile(new URL('../public/review.js',import.meta.url),'utf8');
  assert.match(js,/async function loadOutputRegister/);
- assert.match(js,/\/api\/v1\/tenants\/\$\{selectedTenant\}\/outputs\?page=\$\{outputPage\}&page_size=25/);
+ assert.match(js,/\/api\/v1\/tenants\/\$\{tenantId\}\/outputs\?page=\$\{outputPage\}&page_size=25/);
  assert.match(js,/data-output-download/);
  assert.match(js,/outputs\.download/);
  assert.doesNotMatch(js,/open-output-profiles|output-profile\/change-requests|output-profile\/xsd/);

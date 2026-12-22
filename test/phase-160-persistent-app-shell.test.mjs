@@ -17,7 +17,7 @@ test('company workspace selector and sign-out stay in the persistent app header'
   assert.match(header, /id="topbar-workspace-controls"/);
   assert.doesNotMatch(toolbar, /tenant-select|sign-out/);
   assert.match(reviewJs, /\$\('topbar-workspace-controls'\)\.hidden=false/);
-  assert.match(reviewJs, /async function signOut\(\)\{closeCompanyNavigation\(\);\$\('topbar-workspace-controls'\)\.hidden=true/);
+  assert.match(reviewJs, /async function signOut\(\)\{workspaceContextVersion\+\+;shipmentRequestVersion\+\+;closeCompanyNavigation\(\);\$\('topbar-workspace-controls'\)\.hidden=true/);
 });
 
 test('company navigation drawer locks background scroll and traps keyboard focus', () => {

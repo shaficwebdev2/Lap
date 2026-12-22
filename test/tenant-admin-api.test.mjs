@@ -123,6 +123,19 @@ test('tenant member list is permission-gated and returns role, email and last si
  assert.equal(result.statusCode,200);assert.equal(result.body.members[0].email,'staff@example.com');assert.deepEqual(result.body.members[0].roles,['operations_manager']);assert.equal(result.body.members[0].last_sign_in_at,'2026-12-11T10:00:00Z');
 });
 
+test('platform cannot activate a tenant until all six onboarding checkpoints are completed',async()=>{
+ const admin=adminClient({from:table=>new Q(table==='tenant_onboarding_steps'?[{step_code:'company_details',status:'completed'},{step_code:'users_and_roles',status:'completed'},{step_code:'document_intake',status:'completed'}]:[])});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/status`,'PATCH',{status:'active',reason:'Activation requested after onboarding review.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,409);assert.equal(result.body.error,'TENANT_ONBOARDING_RELEASE_GATE_INCOMPLETE');assert.deepEqual(result.body.missing_steps,['output_formats','sample_validation','customer_acceptance']);
+});
+
+test('platform activates a tenant only after all six onboarding checkpoints are completed',async()=>{
+ const calls=[];const codes=['company_details','users_and_roles','document_intake','output_formats','sample_validation','customer_acceptance'];
+ const admin=adminClient({from:table=>new Q(table==='tenant_onboarding_steps'?codes.map(step_code=>({step_code,status:'completed'})):[]),rpc:async(name,args)=>{calls.push({name,args});return {data:{tenant_id:T,status:'active'},error:null};}});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/status`,'PATCH',{status:'active',reason:'Customer signed off and release gates passed.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,200);assert.equal(calls[0].name,'platform_set_tenant_status');
+});
+
 test('platform tenant lifecycle remains allowlisted and audited',async()=>{
  let call;const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/status`,'PATCH',{status:'suspended',reason:'Client account suspended after review.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>adminClient({rpc:async(name,args)=>{call={name,args};return {data:{tenant_id:T,status:'suspended'},error:null};}})});
  assert.equal(result.statusCode,200);assert.equal(call.name,'platform_set_tenant_status');assert.equal(call.args.p_actor_user_id,U);

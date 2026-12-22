@@ -187,6 +187,15 @@ export async function handleTenantAdminApi({ request, env = process.env, userCli
       if (!['active', 'suspended'].includes(body.status)) return response(400, { error: 'INVALID_PLATFORM_TENANT_STATUS' });
       if (typeof body.reason !== 'string' || body.reason.trim().length < 10 || body.reason.trim().length > 500) return response(400, { error: 'PLATFORM_STATUS_REASON_REQUIRED' });
       const admin = await adminFactory(env);
+      if (body.status === 'active') {
+        const requiredSteps = ['company_details', 'users_and_roles', 'document_intake', 'output_formats', 'sample_validation', 'customer_acceptance'];
+        const { data: recordedSteps, error: stepsError } = await admin.from('tenant_onboarding_steps')
+          .select('step_code,status').eq('tenant_id', platformStatusMatch[1]);
+        if (stepsError) throw Object.assign(new Error('PLATFORM_ONBOARDING_RELEASE_GATE_CHECK_FAILED'), { code: 'PLATFORM_ONBOARDING_RELEASE_GATE_CHECK_FAILED' });
+        const completed = new Set((recordedSteps ?? []).filter(step => step.status === 'completed').map(step => step.step_code));
+        const missingSteps = requiredSteps.filter(step => !completed.has(step));
+        if (missingSteps.length) return response(409, { error: 'TENANT_ONBOARDING_RELEASE_GATE_INCOMPLETE', missing_steps: missingSteps });
+      }
       const { data, error } = await admin.rpc('platform_set_tenant_status', {
         p_tenant_id: platformStatusMatch[1], p_actor_user_id: user.id, p_new_status: body.status, p_reason: body.reason.trim(),
       });
