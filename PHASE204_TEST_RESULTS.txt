@@ -1,0 +1,15 @@
+Phase 204 Demo Centre verification
+
+Command: npm test
+Total: 761
+Passed: 760
+Failed: 0
+Skipped: 1
+Skipped test: certificate-of-origin external benchmark PDF unavailable; set LOGISTICS_TEST_DATASET_DIR to enable.
+
+Command: node scripts/check-source.mjs
+JavaScript files syntax-checked: 279
+Failures: 0
+
+Command: node --check public/admin.js
+Result: passed

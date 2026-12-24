@@ -43,9 +43,10 @@ test('platform tenant creation is denied unless the authenticated user is allowl
 
 test('platform creates the first company administrator directly with no invitation RPC',async()=>{
  const calls=[];let created;
- const admin=adminClient({createUser:async attrs=>{created=attrs;return {data:{user:{id:NEW,email:attrs.email}},error:null};},rpc:async(name,args)=>{calls.push({name,args});return {data:{tenant_id:T,name:'Clearing Company',slug:'clearing-company',owner_status:'active'},error:null};}});
+ const admin=adminClient({createUser:async attrs=>{created=attrs;return {data:{user:{id:NEW,email:attrs.email}},error:null};},rpc:async(name,args)=>{calls.push({name,args});return {data:{tenant_id:T,name:'Clearing Company',slug:'clearing-company',status:'pending',owner_status:'active'},error:null};}});
  const result=await handleTenantAdminApi({request:req('/api/v1/platform/tenants','POST',{name:'Clearing Company',owner_email:'owner@example.com',owner_password:'LongSecurePassword!23',reason:'Approved client onboarding.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
  assert.equal(result.statusCode,201);assert.equal(created.email,'owner@example.com');assert.equal(created.password,'LongSecurePassword!23');assert.equal(created.email_confirm,true);
+ assert.equal(result.body.tenant.id,T);assert.equal(result.body.tenant.tenant_id,T);assert.equal(result.body.tenant.status,'pending');
  assert.equal(calls[0].name,'platform_create_tenant_with_owner');assert.equal(calls[0].args.p_owner_user_id,NEW);assert.equal(calls[0].args.p_reason,'Approved client onboarding.');
  assert.equal(JSON.stringify(result.body).includes('LongSecurePassword!23'),false);
 });

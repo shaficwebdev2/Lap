@@ -131,10 +131,14 @@ export async function handleTenantAdminApi({ request, env = process.env, userCli
       if (contentTypeError) return contentTypeError;
       const body = await bodyJson(request);
       const admin = await adminFactory(env);
-      const tenant = await createTenantWithOwner(admin, {
+      const created = await createTenantWithOwner(admin, {
         actorUserId: user.id, name: body.name, slug: body.slug,
         email: body.owner_email, password: body.owner_password, reason: body.reason,
       });
+      // Keep the HTTP contract consistent with GET /platform/tenants, whose
+      // company records identify tenants with `id`. The database RPC returns
+      // `tenant_id`; expose both during the transition for older clients.
+      const tenant = { ...created, id: created.tenant_id ?? created.id ?? null };
       return response(201, { tenant });
     }
 

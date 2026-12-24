@@ -35,6 +35,9 @@ test('platform admin provides a structured onboarding pipeline and full customer
   const js = await read('public/admin.js');
   const css = await read('public/admin.css');
   assert.match(html, /id="page-onboarding"/);
+  assert.match(html, /id="start-company-onboarding"/);
+  assert.match(js, /start-company-onboarding/);
+  assert.match(js, /\['pending','setup'\]\.includes\(t\.status\)/);
   assert.match(html, /data-page="onboarding"/);
   assert.match(html, /End-to-end customer journey/);
   for (const id of ['onboarding-setup-count','onboarding-pending-count','onboarding-blocked-count','onboarding-active-count','onboarding-pipeline-list','onboarding-filter']) assert.match(html,new RegExp(`id="${id}"`),id);
@@ -48,6 +51,7 @@ test('platform admin provides a structured onboarding pipeline and full customer
 test('admin company onboarding and prospect creation call existing platform APIs', async () => {
   const js = await read('public/admin.js');
   assert.match(js, /api\('\/api\/v1\/platform\/tenants',\{method:'POST'/);
+  assert.match(js, /result\.tenant\?\.tenant_id/);
   assert.match(js, /api\('\/api\/v1\/platform\/prospects',\{method:'POST'/);
   assert.match(js, /\/api\/v1\/platform\/tenants\/\$\{t\.id\}\/status/);
 });
@@ -79,4 +83,13 @@ test('platform integrations workspace owns outbound notification route and remin
   assert.ok(js.includes('/api/v1/platform/tenants/${id}/notification-route'));
   assert.ok(js.includes('/api/v1/platform/tenants/${id}/notification-reminder-policy'));
   assert.match(html,/Platform administrators configure and verify each company’s intake channels here/);
+});
+
+test('Phase 203 creates new tenants pending and retains the six-checkpoint activation gate', async () => {
+  const migration = await read('supabase/migrations/20261224120000_phase_203_company_onboarding_pending_state.sql');
+  const api = await read('src/http/tenant-admin-api.mjs');
+  assert.match(migration, /values\(trim\(p_name\),p_slug,'pending'\)/);
+  assert.match(migration, /platform_create_tenant_with_owner/);
+  assert.match(api, /TENANT_ONBOARDING_RELEASE_GATE_INCOMPLETE/);
+  assert.match(api, /requiredSteps = \['company_details', 'users_and_roles', 'document_intake', 'output_formats', 'sample_validation', 'customer_acceptance'\]/);
 });

@@ -245,3 +245,8 @@ input:focus,select:focus,textarea:focus,.form-grid input:focus,.login-card input
 @media(hover:hover){.setting-card:hover,.onboarding-guide-card:hover{transform:translateY(-2px);box-shadow:var(--lap-shadow-sm)}}
 @media(max-width:780px){.topbar{backdrop-filter:blur(16px);padding-top:max(10px,env(safe-area-inset-top))}.mobile-dock{background:rgba(250,253,252,.94);border-top-color:#d9e9e5;backdrop-filter:blur(18px)}.dock-item.active{background:#e5f4f0;color:#116f69}.sidebar{box-shadow:16px 0 42px rgba(8,29,37,.24)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important}}
+
+/* Phase 203: make the primary onboarding entry point discoverable. */
+#start-company-onboarding{min-height:42px;box-shadow:0 5px 16px rgba(20,105,98,.14)}
+#company-create-panel{scroll-margin-top:22px}
+#company-form label small{display:block;margin-top:5px;color:#74878a;font-size:10px;line-height:1.45}
