@@ -1,3 +1,4 @@
+
 name: Generate and verify npm lockfile
 
 on:
@@ -30,6 +31,15 @@ jobs:
       - name: Generate lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
+      - name: Verify lockfile exists
+        run: |
+          if [ ! -s package-lock.json ]; then
+            echo "ERROR: package-lock.json was not generated."
+            exit 1
+          fi
+          echo "Lockfile generated successfully."
+          ls -lh package-lock.json
+
       - name: Verify clean installation
         run: npm ci --ignore-scripts --no-audit --no-fund
 
@@ -42,12 +52,21 @@ jobs:
       - name: Commit lockfile
         run: |
           git diff --check
-          if git diff --quiet -- package-lock.json; then
-            echo "No package-lock.json changes to commit."
-            exit 0
+          if [ ! -s package-lock.json ]; then
+            echo "ERROR: package-lock.json is missing or empty."
+            exit 1
           fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add package-lock.json
+
+          if git diff --cached --quiet; then
+            echo "Lockfile already committed; no changes needed."
+            exit 0
+          fi
+
           git commit -m "Build: add verified npm lockfile"
           git push origin HEAD:main
+          
