@@ -1,0 +1,67 @@
+
+> logistics-automation-platform@0.1.0 release:preflight
+> node scripts/release-preflight.mjs
+
+{
+  "source_configuration": {
+    "ready": false,
+    "missing": [
+      "SUPABASE_URL",
+      "SUPABASE_ANON_KEY",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "INTEGRATION_SECRET_ENCRYPTION_KEY",
+      "PLATFORM_ADMIN_USER_IDS"
+    ]
+  },
+  "worker_security": {
+    "ready": false,
+    "missing": [
+      "CLAMAV_HOST"
+    ],
+    "required_default": true
+  },
+  "provider_integrations": {
+    "Gmail": {
+      "configured": false,
+      "missing": [
+        "GMAIL_OAUTH_CLIENT_ID",
+        "GMAIL_OAUTH_CLIENT_SECRET",
+        "GMAIL_OAUTH_REDIRECT_URI",
+        "GMAIL_PUBSUB_TOPIC",
+        "GMAIL_PUBSUB_AUDIENCE",
+        "GMAIL_PUBSUB_SERVICE_ACCOUNT_EMAIL"
+      ]
+    },
+    "Microsoft": {
+      "configured": false,
+      "missing": [
+        "MICROSOFT_OAUTH_CLIENT_ID",
+        "MICROSOFT_OAUTH_CLIENT_SECRET",
+        "MICROSOFT_OAUTH_REDIRECT_URI",
+        "MICROSOFT_GRAPH_NOTIFICATION_URL"
+      ]
+    },
+    "WhatsApp": {
+      "configured": false,
+      "missing": [
+        "META_APP_SECRET",
+        "META_WEBHOOK_VERIFY_TOKEN"
+      ]
+    }
+  },
+  "reproducible_install": {
+    "ready": false,
+    "package_lock_present": false
+  },
+  "deployment_files": {
+    "dockerfile": true,
+    "render_blueprint": true,
+    "env_example": true
+  },
+  "safety": {
+    "values_printed": false,
+    "live_connectivity_tested": false,
+    "database_migrations_applied": false
+  }
+}
+RELEASE PREFLIGHT: BLOCKED. Missing configuration or reproducible deployment prerequisites; no secret values were read out.

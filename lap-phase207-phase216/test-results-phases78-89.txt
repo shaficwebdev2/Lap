@@ -1,0 +1,3128 @@
+
+> logistics-automation-platform@0.1.0 test
+> node --test
+
+TAP version 13
+# Subtest: employees cannot change their own passwords; company administrators use audited reset controls
+ok 1 - employees cannot change their own passwords; company administrators use audited reset controls
+  ---
+  duration_ms: 7.412802
+  type: 'test'
+  ...
+# Subtest: audit CSV quotes commas, quotes, newlines and includes a UTF-8 BOM
+ok 2 - audit CSV quotes commas, quotes, newlines and includes a UTF-8 BOM
+  ---
+  duration_ms: 1.282455
+  type: 'test'
+  ...
+# Subtest: audit PDF emits a multi-page PDF for large audit histories
+ok 3 - audit PDF emits a multi-page PDF for large audit histories
+  ---
+  duration_ms: 3.662183
+  type: 'test'
+  ...
+# Subtest: audit PDF safely replaces unsupported Unicode in standard Helvetica output
+ok 4 - audit PDF safely replaces unsupported Unicode in standard Helvetica output
+  ---
+  duration_ms: 0.270734
+  type: 'test'
+  ...
+# Subtest: audit CSV neutralizes spreadsheet formulas in untrusted audit text
+ok 5 - audit CSV neutralizes spreadsheet formulas in untrusted audit text
+  ---
+  duration_ms: 0.154689
+  type: 'test'
+  ...
+# Subtest: company audit workspace is exposed only when audit.read permission is present
+ok 6 - company audit workspace is exposed only when audit.read permission is present
+  ---
+  duration_ms: 1.41858
+  type: 'test'
+  ...
+# Subtest: company audit search requires audit.read, filters by tenant, resolves actor and records the search
+ok 7 - company audit search requires audit.read, filters by tenant, resolves actor and records the search
+  ---
+  duration_ms: 2.317252
+  type: 'test'
+  ...
+# Subtest: company audit search denies a non-administrator without querying audit records
+ok 8 - company audit search denies a non-administrator without querying audit records
+  ---
+  duration_ms: 0.742339
+  type: 'test'
+  ...
+# Subtest: audit filters reject invalid date ranges and malformed actor IDs
+ok 9 - audit filters reject invalid date ranges and malformed actor IDs
+  ---
+  duration_ms: 0.869382
+  type: 'test'
+  ...
+# Subtest: CSV export quotes fields, includes provenance and redacts secret metadata
+ok 10 - CSV export quotes fields, includes provenance and redacts secret metadata
+  ---
+  duration_ms: 0.853269
+  type: 'test'
+  ...
+# Subtest: PDF export returns a PDF document and records the export action
+ok 11 - PDF export returns a PDF document and records the export action
+  ---
+  duration_ms: 1.398541
+  type: 'test'
+  ...
+# Subtest: audit export refuses to exceed the bounded 5,000-event export cap
+ok 12 - audit export refuses to exceed the bounded 5,000-event export cap
+  ---
+  duration_ms: 19.000235
+  type: 'test'
+  ...
+# Subtest: date-only audit filters include the entire selected end date
+ok 13 - date-only audit filters include the entire selected end date
+  ---
+  duration_ms: 0.695622
+  type: 'test'
+  ...
+# Subtest: calibration evaluation records a canonical digest and held-out metrics
+ok 14 - calibration evaluation records a canonical digest and held-out metrics
+  ---
+  duration_ms: 2.310057
+  type: 'test'
+  ...
+# Subtest: calibration evaluation rejects a mismatched caller-supplied dataset digest
+ok 15 - calibration evaluation rejects a mismatched caller-supplied dataset digest
+  ---
+  duration_ms: 1.163924
+  type: 'test'
+  ...
+# Subtest: classifies outward foreign cargo manifest ahead of bill-of-lading rules
+ok 16 - classifies outward foreign cargo manifest ahead of bill-of-lading rules
+  ---
+  duration_ms: 3.487092
+  type: 'test'
+  ...
+# Subtest: extracts manifest header, bill entry, parties, containers and weight
+ok 17 - extracts manifest header, bill entry, parties, containers and weight
+  ---
+  duration_ms: 3.352927
+  type: 'test'
+  ...
+# Subtest: preserves missing container and weight as missing instead of guessing
+ok 18 - preserves missing container and weight as missing instead of guessing
+  ---
+  duration_ms: 0.702034
+  type: 'test'
+  ...
+# Subtest: records duplicate bill numbers as a review warning across pages
+ok 19 - records duplicate bill numbers as a review warning across pages
+  ---
+  duration_ms: 1.121873
+  type: 'test'
+  ...
+# Subtest: certificate of origin extracts labelled parties, origin and references without certifying truth
+ok 20 - certificate of origin extracts labelled parties, origin and references without certifying truth # SKIP External benchmark PDF is not present; run with LOGISTICS_TEST_DATASET_DIR to enable this accuracy test.
+  ---
+  duration_ms: 0.928629
+  type: 'test'
+  ...
+# Subtest: certificate parser does not invent missing certificate fields
+ok 21 - certificate parser does not invent missing certificate fields
+  ---
+  duration_ms: 2.916456
+  type: 'test'
+  ...
+# Subtest: ClamAV adapter refuses unconfigured or public scanner hosts
+ok 22 - ClamAV adapter refuses unconfigured or public scanner hosts
+  ---
+  duration_ms: 1.313528
+  type: 'test'
+  ...
+# Subtest: ClamAV adapter uses bounded INSTREAM protocol and recognizes clean result
+ok 23 - ClamAV adapter uses bounded INSTREAM protocol and recognizes clean result
+  ---
+  duration_ms: 6.794358
+  type: 'test'
+  ...
+# Subtest: ClamAV adapter maps FOUND and ERROR responses without exposing payloads
+ok 24 - ClamAV adapter maps FOUND and ERROR responses without exposing payloads
+  ---
+  duration_ms: 1.81466
+  type: 'test'
+  ...
+# Subtest: commercial invoice extractor handles European number formatting with exact cent arithmetic
+ok 25 - commercial invoice extractor handles European number formatting with exact cent arithmetic
+  ---
+  duration_ms: 7.392524
+  type: 'test'
+  ...
+# Subtest: commercial invoice extractor handles Swiss separators and negative credit-note amounts
+ok 26 - commercial invoice extractor handles Swiss separators and negative credit-note amounts
+  ---
+  duration_ms: 1.109443
+  type: 'test'
+  ...
+# Subtest: VAT-included subtotal is not duplicated into the VAT amount field
+ok 27 - VAT-included subtotal is not duplicated into the VAT amount field
+  ---
+  duration_ms: 0.686947
+  type: 'test'
+  ...
+# Subtest: multiple VAT rates are preserved as a breakdown and summed without losing source evidence
+ok 28 - multiple VAT rates are preserved as a breakdown and summed without losing source evidence
+  ---
+  duration_ms: 3.006322
+  type: 'test'
+  ...
+# Subtest: ambiguous VAT inclusion flags a total inconsistent with both plausible calculations
+ok 29 - ambiguous VAT inclusion flags a total inconsistent with both plausible calculations
+  ---
+  duration_ms: 0.372748
+  type: 'test'
+  ...
+# Subtest: conditional payment terms are not silently applied as a discount
+ok 30 - conditional payment terms are not silently applied as a discount
+  ---
+  duration_ms: 0.359407
+  type: 'test'
+  ...
+# Subtest: reverse-charge wording does not create an invented zero VAT amount
+ok 31 - reverse-charge wording does not create an invented zero VAT amount
+  ---
+  duration_ms: 0.327561
+  type: 'test'
+  ...
+# Subtest: OCR invoice fields keep page confidence separate from correctness and retain evidence geometry
+ok 32 - OCR invoice fields keep page confidence separate from correctness and retain evidence geometry
+  ---
+  duration_ms: 0.576634
+  type: 'test'
+  ...
+# Subtest: commercial invoice table line items preserve exact quantity, unit price, amount and source evidence
+ok 33 - commercial invoice table line items preserve exact quantity, unit price, amount and source evidence
+  ---
+  duration_ms: 1.848624
+  type: 'test'
+  ...
+# Subtest: paragraph line items retain explicit amounts but do not invent quantity or unit price
+ok 34 - paragraph line items retain explicit amounts but do not invent quantity or unit price
+  ---
+  duration_ms: 2.293999
+  type: 'test'
+  ...
+# Subtest: paragraph invoice extraction joins a wrapped amount after EUR and does not shift subsequent line items
+ok 35 - paragraph invoice extraction joins a wrapped amount after EUR and does not shift subsequent line items
+  ---
+  duration_ms: 0.695018
+  type: 'test'
+  ...
+# Subtest: separate mixed-rate VAT wording marks invoice prices as VAT-excluded with source evidence
+ok 36 - separate mixed-rate VAT wording marks invoice prices as VAT-excluded with source evidence
+  ---
+  duration_ms: 0.292298
+  type: 'test'
+  ...
+# Subtest: paragraph extraction joins wrapped currency-prefixed amounts and wrapped no-quantity invoice lines
+ok 37 - paragraph extraction joins wrapped currency-prefixed amounts and wrapped no-quantity invoice lines
+  ---
+  duration_ms: 0.38036
+  type: 'test'
+  ...
+# Subtest: company configuration read requires company.settings.manage and returns checklist state
+ok 38 - company configuration read requires company.settings.manage and returns checklist state
+  ---
+  duration_ms: 1.767622
+  type: 'test'
+  ...
+# Subtest: company configuration denies users without the settings permission
+ok 39 - company configuration denies users without the settings permission
+  ---
+  duration_ms: 0.684292
+  type: 'test'
+  ...
+# Subtest: company configuration saves normalized operational settings through guarded RPC
+ok 40 - company configuration saves normalized operational settings through guarded RPC
+  ---
+  duration_ms: 4.40549
+  type: 'test'
+  ...
+# Subtest: company configuration rejects unsupported document types before database mutation
+ok 41 - company configuration rejects unsupported document types before database mutation
+  ---
+  duration_ms: 3.533496
+  type: 'test'
+  ...
+# Subtest: onboarding completion requires evidence and delegates ordered-step enforcement to database RPC
+ok 42 - onboarding completion requires evidence and delegates ordered-step enforcement to database RPC
+  ---
+  duration_ms: 1.838377
+  type: 'test'
+  ...
+# Subtest: onboarding completion without evidence is rejected
+ok 43 - onboarding completion without evidence is rejected
+  ---
+  duration_ms: 1.228337
+  type: 'test'
+  ...
+# Subtest: onboarding blockers require and persist a concise reason
+ok 44 - onboarding blockers require and persist a concise reason
+  ---
+  duration_ms: 1.528119
+  type: 'test'
+  ...
+# Subtest: CSV profile options are bounded and reject unsupported delimiters, encodings and date formats
+ok 45 - CSV profile options are bounded and reject unsupported delimiters, encodings and date formats
+  ---
+  duration_ms: 3.047087
+  type: 'test'
+  ...
+# Subtest: company CSV profile requires valid session and at least one sample reference
+ok 46 - company CSV profile requires valid session and at least one sample reference
+  ---
+  duration_ms: 1.73526
+  type: 'test'
+  ...
+# Subtest: XML profile requires a declarative mapping and an XSD root object key
+ok 47 - XML profile requires a declarative mapping and an XSD root object key
+  ---
+  duration_ms: 1.083399
+  type: 'test'
+  ...
+# Subtest: profile evidence requires every selected sample to be clean and structurally analyzed
+ok 48 - profile evidence requires every selected sample to be clean and structurally analyzed
+  ---
+  duration_ms: 0.592682
+  type: 'test'
+  ...
+# Subtest: CSV generator honours customer delimiter, line ending, BOM, date format and formula safety
+ok 49 - CSV generator honours customer delimiter, line ending, BOM, date format and formula safety
+  ---
+  duration_ms: 1.706613
+  type: 'test'
+  ...
+# Subtest: CSV generator rejects required fields missing instead of emitting blanks
+ok 50 - CSV generator rejects required fields missing instead of emitting blanks
+  ---
+  duration_ms: 0.295124
+  type: 'test'
+  ...
+# Subtest: XML generator supports explicit code-list lookup and strict date/decimal transforms
+ok 51 - XML generator supports explicit code-list lookup and strict date/decimal transforms
+  ---
+  duration_ms: 3.034847
+  type: 'test'
+  ...
+# Subtest: XML code-list definitions are bounded and only scalar target values are accepted
+ok 52 - XML code-list definitions are bounded and only scalar target values are accepted
+  ---
+  duration_ms: 0.19289
+  type: 'test'
+  ...
+# Subtest: CSV structural analysis reports format hints but explicitly leaves them unapproved
+ok 53 - CSV structural analysis reports format hints but explicitly leaves them unapproved
+  ---
+  duration_ms: 1.621239
+  type: 'test'
+  ...
+# Subtest: XML structural analysis captures namespace URIs and attributes without claiming field correctness
+ok 54 - XML structural analysis captures namespace URIs and attributes without claiming field correctness
+  ---
+  duration_ms: 9.834321
+  type: 'test'
+  ...
+# Subtest: CSV profile must preserve the exact sample header labels and order
+ok 55 - CSV profile must preserve the exact sample header labels and order
+  ---
+  duration_ms: 0.751107
+  type: 'test'
+  ...
+# Subtest: XML mapping must preserve sample root and exact child element order
+ok 56 - XML mapping must preserve sample root and exact child element order
+  ---
+  duration_ms: 0.596976
+  type: 'test'
+  ...
+# Subtest: CSV and XML date formatting reject impossible calendar dates
+ok 57 - CSV and XML date formatting reject impossible calendar dates
+  ---
+  duration_ms: 0.454336
+  type: 'test'
+  ...
+# Subtest: CSV sample analysis preserves exact header text and rejects blank headers or ambiguous line endings
+ok 58 - CSV sample analysis preserves exact header text and rejects blank headers or ambiguous line endings
+  ---
+  duration_ms: 0.535212
+  type: 'test'
+  ...
+# Subtest: CSV output supports deterministic one-row-per-item expansion for company templates
+ok 59 - CSV output supports deterministic one-row-per-item expansion for company templates
+  ---
+  duration_ms: 0.883979
+  type: 'test'
+  ...
+# Subtest: XML mapping can repeat scalar arrays without guessing their values
+ok 60 - XML mapping can repeat scalar arrays without guessing their values
+  ---
+  duration_ms: 0.20833
+  type: 'test'
+  ...
+# Subtest: CSV output options must match the sample delimiter, line ending and encoding
+ok 61 - CSV output options must match the sample delimiter, line ending and encoding
+  ---
+  duration_ms: 0.361913
+  type: 'test'
+  ...
+# Subtest: new company profiles require explicit required-or-optional decisions for every CSV column and XML node
+ok 62 - new company profiles require explicit required-or-optional decisions for every CSV column and XML node
+  ---
+  duration_ms: 0.216985
+  type: 'test'
+  ...
+# Subtest: XML mapping suggestion preserves sample structure and only inserts exact, reviewable canonical aliases
+ok 63 - XML mapping suggestion preserves sample structure and only inserts exact, reviewable canonical aliases
+  ---
+  duration_ms: 0.415605
+  type: 'test'
+  ...
+# Subtest: PDF content is recognized and exact bytes are hashed
+ok 64 - PDF content is recognized and exact bytes are hashed
+  ---
+  duration_ms: 1.780317
+  type: 'test'
+  ...
+# Subtest: extension/content mismatch is rejected
+ok 65 - extension/content mismatch is rejected
+  ---
+  duration_ms: 0.795683
+  type: 'test'
+  ...
+# Subtest: empty and oversized files are rejected
+ok 66 - empty and oversized files are rejected
+  ---
+  duration_ms: 0.539433
+  type: 'test'
+  ...
+# Subtest: unsafe names and unknown archive payloads are rejected
+ok 67 - unsafe names and unknown archive payloads are rejected
+  ---
+  duration_ms: 0.248924
+  type: 'test'
+  ...
+# Subtest: storage path starts with tenant UUID and is immutable by content hash
+ok 68 - storage path starts with tenant UUID and is immutable by content hash
+  ---
+  duration_ms: 2.115195
+  type: 'test'
+  ...
+# Subtest: invalid tenant identifier is rejected
+ok 69 - invalid tenant identifier is rejected
+  ---
+  duration_ms: 0.32191
+  type: 'test'
+  ...
+# Subtest: duplicate provider events produce the same idempotency key
+ok 70 - duplicate provider events produce the same idempotency key
+  ---
+  duration_ms: 0.514745
+  type: 'test'
+  ...
+# Subtest: missing required values become blockers
+ok 71 - missing required values become blockers
+  ---
+  duration_ms: 0.30464
+  type: 'test'
+  ...
+# Subtest: output is blocked until approval and validation pass
+ok 72 - output is blocked until approval and validation pass
+  ---
+  duration_ms: 0.775629
+  type: 'test'
+  ...
+# Subtest: Meta webhook signature is checked against raw bytes
+ok 73 - Meta webhook signature is checked against raw bytes
+  ---
+  duration_ms: 1.840114
+  type: 'test'
+  ...
+# Subtest: verified intake event maps to current inbound_events schema
+ok 74 - verified intake event maps to current inbound_events schema
+  ---
+  duration_ms: 1.00687
+  type: 'test'
+  ...
+# Subtest: processing job maps to current jobs schema and deterministic key
+ok 75 - processing job maps to current jobs schema and deterministic key
+  ---
+  duration_ms: 0.308895
+  type: 'test'
+  ...
+# Subtest: delivery order extracts explicitly labelled values and preserves evidence
+ok 76 - delivery order extracts explicitly labelled values and preserves evidence
+  ---
+  duration_ms: 5.829973
+  type: 'test'
+  ...
+# Subtest: delivery order does not invent values from the supplied blank template
+ok 77 - delivery order does not invent values from the supplied blank template
+  ---
+  duration_ms: 0.444078
+  type: 'test'
+  ...
+# Subtest: delivery order extracts container-shaped references without claiming check-digit validation
+ok 78 - delivery order extracts container-shaped references without claiming check-digit validation
+  ---
+  duration_ms: 0.856323
+  type: 'test'
+  ...
+# Subtest: demo worker reuses the real classifier and extractor but writes only demo-scoped records
+ok 79 - demo worker reuses the real classifier and extractor but writes only demo-scoped records
+  ---
+  duration_ms: 10.157866
+  type: 'test'
+  ...
+# Subtest: demo worker blocks withdrawn consent and schedules a controlled retry without extraction
+ok 80 - demo worker blocks withdrawn consent and schedules a controlled retry without extraction
+  ---
+  duration_ms: 1.292565
+  type: 'test'
+  ...
+# Subtest: demo worker verifies the original bytes against the immutable SHA-256 before extraction
+ok 81 - demo worker verifies the original bytes against the immutable SHA-256 before extraction
+  ---
+  duration_ms: 0.665185
+  type: 'test'
+  ...
+# Subtest: demo worker refuses a workspace outside the ready state
+ok 82 - demo worker refuses a workspace outside the ready state
+  ---
+  duration_ms: 0.1937
+  type: 'test'
+  ...
+# Subtest: demo job claim uses bounded worker leases
+ok 83 - demo job claim uses bounded worker leases
+  ---
+  duration_ms: 0.557952
+  type: 'test'
+  ...
+# Subtest: demo worker batch is disabled by default until explicit release configuration
+ok 84 - demo worker batch is disabled by default until explicit release configuration
+  ---
+  duration_ms: 0.207025
+  type: 'test'
+  ...
+# Subtest: demo worker batch claims and processes jobs only when explicitly enabled
+ok 85 - demo worker batch claims and processes jobs only when explicitly enabled
+  ---
+  duration_ms: 1.8784
+  type: 'test'
+  ...
+# Subtest: document-processing claim uses the dedicated bounded RPC
+ok 86 - document-processing claim uses the dedicated bounded RPC
+  ---
+  duration_ms: 1.243578
+  type: 'test'
+  ...
+# Subtest: original download is accepted only when byte count and SHA-256 match immutable metadata
+ok 87 - original download is accepted only when byte count and SHA-256 match immutable metadata
+  ---
+  duration_ms: 0.737871
+  type: 'test'
+  ...
+# Subtest: document processing finalization uses one atomic lease-checked RPC
+ok 88 - document processing finalization uses one atomic lease-checked RPC
+  ---
+  duration_ms: 0.28376
+  type: 'test'
+  ...
+# Subtest: document processing retry and run reset use an atomic failure RPC
+ok 89 - document processing retry and run reset use an atomic failure RPC
+  ---
+  duration_ms: 0.477932
+  type: 'test'
+  ...
+# Subtest: field extraction persistence sends a versioned atomic tenant-scoped payload
+ok 90 - field extraction persistence sends a versioned atomic tenant-scoped payload
+  ---
+  duration_ms: 0.542107
+  type: 'test'
+  ...
+# Subtest: field extraction persistence fails closed when the atomic database RPC rejects the payload
+ok 91 - field extraction persistence fails closed when the atomic database RPC rejects the payload
+  ---
+  duration_ms: 0.317668
+  type: 'test'
+  ...
+# Subtest: document worker verifies and classifies a stored digital document before atomic completion
+ok 92 - document worker verifies and classifies a stored digital document before atomic completion
+  ---
+  duration_ms: 14.410717
+  type: 'test'
+  ...
+# Subtest: document worker holds image files for human review when OCR is not configured
+ok 93 - document worker holds image files for human review when OCR is not configured
+  ---
+  duration_ms: 1.099082
+  type: 'test'
+  ...
+# Subtest: commercial invoices are deterministically extracted and persisted for human review
+ok 94 - commercial invoices are deterministically extracted and persisted for human review
+  ---
+  duration_ms: 9.522985
+  type: 'test'
+  ...
+# Subtest: certificate of origin is extracted and persisted for human review
+ok 95 - certificate of origin is extracted and persisted for human review
+  ---
+  duration_ms: 5.275578
+  type: 'test'
+  ...
+# Subtest: document classification identifies a clear bill of lading without pretending confidence is calibrated
+ok 96 - document classification identifies a clear bill of lading without pretending confidence is calibrated
+  ---
+  duration_ms: 2.876797
+  type: 'test'
+  ...
+# Subtest: ambiguous or short content remains unknown
+ok 97 - ambiguous or short content remains unknown
+  ---
+  duration_ms: 0.144694
+  type: 'test'
+  ...
+# Subtest: language assessment is conservative and does not equate Latin script with English
+ok 98 - language assessment is conservative and does not equate Latin script with English
+  ---
+  duration_ms: 0.524019
+  type: 'test'
+  ...
+# Subtest: PDF extractor rejects invalid signatures before invoking an external process
+ok 99 - PDF extractor rejects invalid signatures before invoking an external process
+  ---
+  duration_ms: 2.317975
+  type: 'test'
+  ...
+# Subtest: plain text extraction accepts only declared text formats and valid UTF-8
+ok 100 - plain text extraction accepts only declared text formats and valid UTF-8
+  ---
+  duration_ms: 0.334324
+  type: 'test'
+  ...
+# Subtest: OCR adapter validates provider result and page-level evidence shape
+ok 101 - OCR adapter validates provider result and page-level evidence shape
+  ---
+  duration_ms: 0.424527
+  type: 'test'
+  ...
+# Subtest: Google Document AI adapter exchanges a signed service-account assertion and maps page OCR confidence
+ok 102 - Google Document AI adapter exchanges a signed service-account assertion and maps page OCR confidence
+  ---
+  duration_ms: 212.903032
+  type: 'test'
+  ...
+# Subtest: Google Document AI provider remains disabled until all server-side settings exist
+ok 103 - Google Document AI provider remains disabled until all server-side settings exist
+  ---
+  duration_ms: 0.498229
+  type: 'test'
+  ...
+# Subtest: PDF text extraction preserves page boundaries for source evidence
+ok 104 - PDF text extraction preserves page boundaries for source evidence
+  ---
+  duration_ms: 3.853355
+  type: 'test'
+  ...
+# Subtest: PDF page-count inspection reads bounded Poppler metadata
+ok 105 - PDF page-count inspection reads bounded Poppler metadata
+  ---
+  duration_ms: 2.580193
+  type: 'test'
+  ...
+# Subtest: B/L extractor preserves evidence, separates master/house type, and never invents missing values
+ok 106 - B/L extractor preserves evidence, separates master/house type, and never invents missing values
+  ---
+  duration_ms: 9.172041
+  type: 'test'
+  ...
+# Subtest: B/L extractor marks conflicting label values ambiguous and stores both evidence snippets
+ok 107 - B/L extractor marks conflicting label values ambiguous and stores both evidence snippets
+  ---
+  duration_ms: 0.543891
+  type: 'test'
+  ...
+# Subtest: B/L extractor handles container list as a multi-value field without a false conflict
+ok 108 - B/L extractor handles container list as a multi-value field without a false conflict
+  ---
+  duration_ms: 0.498542
+  type: 'test'
+  ...
+# Subtest: B/L extractor distinguishes place of receipt from port of loading and flags weak OCR separately
+ok 109 - B/L extractor distinguishes place of receipt from port of loading and flags weak OCR separately
+  ---
+  duration_ms: 0.256736
+  type: 'test'
+  ...
+# Subtest: B/L evidence preserves OCR bounding boxes for source-document highlighting
+ok 110 - B/L evidence preserves OCR bounding boxes for source-document highlighting
+  ---
+  duration_ms: 0.282263
+  type: 'test'
+  ...
+# Subtest: B/L evidence combines adjacent label/value OCR boxes into one source region
+ok 111 - B/L evidence combines adjacent label/value OCR boxes into one source region
+  ---
+  duration_ms: 0.974815
+  type: 'test'
+  ...
+# Subtest: B/L extractor does not mistake following legal prose for an empty labelled field value
+ok 112 - B/L extractor does not mistake following legal prose for an empty labelled field value
+  ---
+  duration_ms: 0.390264
+  type: 'test'
+  ...
+# Subtest: B/L extractor retains a short adjacent value on a separate line but keeps Master/House conflict unresolved
+ok 113 - B/L extractor retains a short adjacent value on a separate line but keeps Master/House conflict unresolved
+  ---
+  duration_ms: 0.626159
+  type: 'test'
+  ...
+# Subtest: B/L table extraction uses column positions and does not mix package, description, weight, or volume cells
+ok 114 - B/L table extraction uses column positions and does not mix package, description, weight, or volume cells
+  ---
+  duration_ms: 3.465278
+  type: 'test'
+  ...
+# Subtest: B/L parser treats To Order of as consignee value and does not infer Master from a generic B/L title
+ok 115 - B/L parser treats To Order of as consignee value and does not infer Master from a generic B/L title
+  ---
+  duration_ms: 0.640493
+  type: 'test'
+  ...
+# Subtest: document classifier recognizes invoice and credit-note layouts with bill-to and financial totals
+ok 116 - document classifier recognizes invoice and credit-note layouts with bill-to and financial totals
+  ---
+  duration_ms: 1.283254
+  type: 'test'
+  ...
+# Subtest: Phase 59: house B/L extraction separates its own number from the parent master B/L number
+ok 117 - Phase 59: house B/L extraction separates its own number from the parent master B/L number
+  ---
+  duration_ms: 0.742693
+  type: 'test'
+  ...
+# Subtest: clean scan requires exact original bytes and is automatically released with an audit RPC
+ok 118 - clean scan requires exact original bytes and is automatically released with an audit RPC
+  ---
+  duration_ms: 1.978768
+  type: 'test'
+  ...
+# Subtest: infected or unavailable scans remain quarantined and never invoke release
+ok 119 - infected or unavailable scans remain quarantined and never invoke release
+  ---
+  duration_ms: 0.414425
+  type: 'test'
+  ...
+# Subtest: scan record rejects a byte/hash mismatch before persistence
+ok 120 - scan record rejects a byte/hash mismatch before persistence
+  ---
+  duration_ms: 0.675307
+  type: 'test'
+  ...
+# Subtest: subscription maintenance renews Gmail watch and Graph subscription under per-integration leases
+ok 121 - subscription maintenance renews Gmail watch and Graph subscription under per-integration leases
+  ---
+  duration_ms: 25.838111
+  type: 'test'
+  ...
+# Subtest: subscription maintenance exposes a rotating offset when a full page is returned
+ok 122 - subscription maintenance exposes a rotating offset when a full page is returned
+  ---
+  duration_ms: 0.987317
+  type: 'test'
+  ...
+# Subtest: exception queue is tenant permission-gated and supports status/shipment filters
+ok 123 - exception queue is tenant permission-gated and supports status/shipment filters
+  ---
+  duration_ms: 1.268997
+  type: 'test'
+  ...
+# Subtest: exception creation delegates to atomic tenant RPC
+ok 124 - exception creation delegates to atomic tenant RPC
+  ---
+  duration_ms: 0.453766
+  type: 'test'
+  ...
+# Subtest: exception transition requires reason and delegates transactionally
+ok 125 - exception transition requires reason and delegates transactionally
+  ---
+  duration_ms: 0.725538
+  type: 'test'
+  ...
+# Subtest: Phase 60: extracted fields persist immutable source provenance after atomic field/evidence write
+ok 126 - Phase 60: extracted fields persist immutable source provenance after atomic field/evidence write
+  ---
+  duration_ms: 3.684204
+  type: 'test'
+  ...
+# Subtest: CSV header exact aliases produce draft-only human approval proposals
+ok 127 - CSV header exact aliases produce draft-only human approval proposals
+  ---
+  duration_ms: 1.408685
+  type: 'test'
+  ...
+# Subtest: XML namespace prefixes are ignored only for exact local-name aliases
+ok 128 - XML namespace prefixes are ignored only for exact local-name aliases
+  ---
+  duration_ms: 0.220331
+  type: 'test'
+  ...
+# Subtest: duplicate source labels proposing one canonical field are held as conflicts
+ok 129 - duplicate source labels proposing one canonical field are held as conflicts
+  ---
+  duration_ms: 0.268365
+  type: 'test'
+  ...
+# Subtest: unsupported or non-ready analysis never produces proposals
+ok 130 - unsupported or non-ready analysis never produces proposals
+  ---
+  duration_ms: 0.625467
+  type: 'test'
+  ...
+# Subtest: XLSX column proposals use the same exact-alias policy as CSV
+ok 131 - XLSX column proposals use the same exact-alias policy as CSV
+  ---
+  duration_ms: 0.245302
+  type: 'test'
+  ...
+# Subtest: XML mappings retain full source paths and hold ambiguous duplicate targets
+ok 132 - XML mappings retain full source paths and hold ambiguous duplicate targets
+  ---
+  duration_ms: 0.236526
+  type: 'test'
+  ...
+# Subtest: format sample storage key is tenant-scoped, content-addressed and extension allowlisted
+ok 133 - format sample storage key is tenant-scoped, content-addressed and extension allowlisted
+  ---
+  duration_ms: 1.569441
+  type: 'test'
+  ...
+# Subtest: format onboarding API rejects missing bearer token before accessing storage or database
+ok 134 - format onboarding API rejects missing bearer token before accessing storage or database
+  ---
+  duration_ms: 1.682298
+  type: 'test'
+  ...
+# Subtest: format onboarding API rejects paths outside tenant format scope
+ok 135 - format onboarding API rejects paths outside tenant format scope
+  ---
+  duration_ms: 0.479866
+  type: 'test'
+  ...
+# Subtest: CSV analysis reports header, rows, duplicate headers and observed types without proposing mappings
+ok 136 - CSV analysis reports header, rows, duplicate headers and observed types without proposing mappings
+  ---
+  duration_ms: 6.689238
+  type: 'test'
+  ...
+# Subtest: CSV parser supports quoted commas, escaped quotes and CRLF
+ok 137 - CSV parser supports quoted commas, escaped quotes and CRLF
+  ---
+  duration_ms: 0.516225
+  type: 'test'
+  ...
+# Subtest: malformed quoted CSV is rejected
+ok 138 - malformed quoted CSV is rejected
+  ---
+  duration_ms: 0.579658
+  type: 'test'
+  ...
+# Subtest: XML analysis rejects DTD and entity declarations
+ok 139 - XML analysis rejects DTD and entity declarations
+  ---
+  duration_ms: 0.539419
+  type: 'test'
+  ...
+# Subtest: XML analysis captures root and element names without resolving entities
+ok 140 - XML analysis captures root and element names without resolving entities
+  ---
+  duration_ms: 10.081787
+  type: 'test'
+  ...
+# Subtest: quarantined archives are not analyzed
+ok 141 - quarantined archives are not analyzed
+  ---
+  duration_ms: 0.294195
+  type: 'test'
+  ...
+# Subtest: unsupported binary formats are explicitly routed to manual review
+ok 142 - unsupported binary formats are explicitly routed to manual review
+  ---
+  duration_ms: 0.220906
+  type: 'test'
+  ...
+# Subtest: CSV analysis detects semicolon delimiters without changing field values
+ok 143 - CSV analysis detects semicolon delimiters without changing field values
+  ---
+  duration_ms: 0.578373
+  type: 'test'
+  ...
+# Subtest: XML analysis preserves nested element paths for review
+ok 144 - XML analysis preserves nested element paths for review
+  ---
+  duration_ms: 1.14073
+  type: 'test'
+  ...
+# Subtest: CSV delimiter ties are held for human review instead of guessed
+ok 145 - CSV delimiter ties are held for human review instead of guessed
+  ---
+  duration_ms: 1.108855
+  type: 'test'
+  ...
+# Subtest: CSV samples are structurally processed and hashed from bytes
+ok 146 - CSV samples are structurally processed and hashed from bytes
+  ---
+  duration_ms: 1.907863
+  type: 'test'
+  ...
+# Subtest: XML and XSD samples use structural processing and reject DTD/entity declarations
+ok 147 - XML and XSD samples use structural processing and reject DTD/entity declarations
+  ---
+  duration_ms: 1.440094
+  type: 'test'
+  ...
+# Subtest: scanned PDFs and image formats are routed to OCR, not structural parsing
+ok 148 - scanned PDFs and image formats are routed to OCR, not structural parsing
+  ---
+  duration_ms: 0.208187
+  type: 'test'
+  ...
+# Subtest: XLSX and DOCX ZIP containers are quarantined until bounded archive inspection
+ok 149 - XLSX and DOCX ZIP containers are quarantined until bounded archive inspection
+  ---
+  duration_ms: 0.498031
+  type: 'test'
+  ...
+# Subtest: rejects unsupported archives, extension spoofing, malformed text and oversized samples
+ok 150 - rejects unsupported archives, extension spoofing, malformed text and oversized samples
+  ---
+  duration_ms: 0.384527
+  type: 'test'
+  ...
+# Subtest: rejects excessive CSV row counts and conflicting declared media types
+ok 151 - rejects excessive CSV row counts and conflicting declared media types
+  ---
+  duration_ms: 8.7562
+  type: 'test'
+  ...
+# Subtest: intake registration calls one atomic RPC and normalizes manual_upload to DB manual
+ok 152 - intake registration calls one atomic RPC and normalizes manual_upload to DB manual
+  ---
+  duration_ms: 1.385567
+  type: 'test'
+  ...
+# Subtest: intake registration fails closed on database error
+ok 153 - intake registration fails closed on database error
+  ---
+  duration_ms: 0.645481
+  type: 'test'
+  ...
+# Subtest: storage upload is tenant scoped and create-only
+ok 154 - storage upload is tenant scoped and create-only
+  ---
+  duration_ms: 0.69097
+  type: 'test'
+  ...
+# Subtest: claim jobs uses bounded lease RPC
+ok 155 - claim jobs uses bounded lease RPC
+  ---
+  duration_ms: 0.267278
+  type: 'test'
+  ...
+# Subtest: heartbeat and completion are owner- and lease-conditional
+ok 156 - heartbeat and completion are owner- and lease-conditional
+  ---
+  duration_ms: 0.724862
+  type: 'test'
+  ...
+# Subtest: failure codes reject unsafe strings
+ok 157 - failure codes reject unsafe strings
+  ---
+  duration_ms: 0.26958
+  type: 'test'
+  ...
+# Subtest: job retries use capped exponential backoff rather than synchronized fixed retries
+ok 158 - job retries use capped exponential backoff rather than synchronized fixed retries
+  ---
+  duration_ms: 0.500374
+  type: 'test'
+  ...
+# Subtest: stored attachment metadata is committed through the immutable RPC
+ok 159 - stored attachment metadata is committed through the immutable RPC
+  ---
+  duration_ms: 1.337897
+  type: 'test'
+  ...
+# Subtest: one inbound event registers multiple attachments in one RPC
+ok 160 - one inbound event registers multiple attachments in one RPC
+  ---
+  duration_ms: 0.457424
+  type: 'test'
+  ...
+# Subtest: multi-attachment registration rejects unsafe names and out-of-range counts before RPC
+ok 161 - multi-attachment registration rejects unsafe names and out-of-range counts before RPC
+  ---
+  duration_ms: 0.510601
+  type: 'test'
+  ...
+# Subtest: long-running job heartbeat extends the lease and fails closed when ownership is lost
+ok 162 - long-running job heartbeat extends the lease and fails closed when ownership is lost
+  ---
+  duration_ms: 0.920699
+  type: 'test'
+  ...
+# Subtest: integration credentials are encrypted and integration metadata is returned without secrets
+ok 163 - integration credentials are encrypted and integration metadata is returned without secrets
+  ---
+  duration_ms: 8.2821
+  type: 'test'
+  ...
+# Subtest: integration creation rejects unsupported provider without creating a row
+ok 164 - integration creation rejects unsupported provider without creating a row
+  ---
+  duration_ms: 1.892787
+  type: 'test'
+  ...
+# Subtest: integration listing requires integrations.manage permission
+ok 165 - integration listing requires integrations.manage permission
+  ---
+  duration_ms: 0.705472
+  type: 'test'
+  ...
+# Subtest: stale deactivation recovery verifies Auth ban before completing the operation
+ok 166 - stale deactivation recovery verifies Auth ban before completing the operation
+  ---
+  duration_ms: 3.45834
+  type: 'test'
+  ...
+# Subtest: stale password reset is never guessed or completed without its durable password checkpoint
+ok 167 - stale password reset is never guessed or completed without its durable password checkpoint
+  ---
+  duration_ms: 0.511318
+  type: 'test'
+  ...
+# Subtest: password reset with a recorded password checkpoint can safely finish the unban
+ok 168 - password reset with a recorded password checkpoint can safely finish the unban
+  ---
+  duration_ms: 0.327883
+  type: 'test'
+  ...
+# Subtest: tenant permission is checked before reading or mutating account actions
+ok 169 - tenant permission is checked before reading or mutating account actions
+  ---
+  duration_ms: 0.749302
+  type: 'test'
+  ...
+# Subtest: account action history is tenant-filtered and labels actor and target
+ok 170 - account action history is tenant-filtered and labels actor and target
+  ---
+  duration_ms: 1.655178
+  type: 'test'
+  ...
+# Subtest: background recovery worker discovers and processes stale actions without tenant UI credentials
+ok 171 - background recovery worker discovers and processes stale actions without tenant UI credentials
+  ---
+  duration_ms: 0.423079
+  type: 'test'
+  ...
+# Subtest: repeated unresolved Auth failures are escalated to manual review after five recovery attempts
+ok 172 - repeated unresolved Auth failures are escalated to manual review after five recovery attempts
+  ---
+  duration_ms: 0.446095
+  type: 'test'
+  ...
+# Subtest: Gmail notification requires send scope and sends a plain-text MIME message through the fixed API host
+ok 173 - Gmail notification requires send scope and sends a plain-text MIME message through the fixed API host
+  ---
+  duration_ms: 31.677852
+  type: 'test'
+  ...
+# Subtest: Microsoft Graph notification sends only to the configured recipient and requires Mail.Send
+ok 174 - Microsoft Graph notification sends only to the configured recipient and requires Mail.Send
+  ---
+  duration_ms: 0.696157
+  type: 'test'
+  ...
+# Subtest: WhatsApp sends only an approved template with bounded text parameters
+ok 175 - WhatsApp sends only an approved template with bounded text parameters
+  ---
+  duration_ms: 1.308015
+  type: 'test'
+  ...
+# Subtest: notification outbox sends a missing-information email and completes the leased event
+ok 176 - notification outbox sends a missing-information email and completes the leased event
+  ---
+  duration_ms: 27.564038
+  type: 'test'
+  ...
+# Subtest: notification outbox fails closed when provider lacks send scope and schedules retry
+ok 177 - notification outbox fails closed when provider lacks send scope and schedules retry
+  ---
+  duration_ms: 0.737935
+  type: 'test'
+  ...
+# Subtest: notification outbox does nothing when no enabled route has any queued events
+ok 178 - notification outbox does nothing when no enabled route has any queued events
+  ---
+  duration_ms: 0.780547
+  type: 'test'
+  ...
+# Subtest: notification route is readable only by integration managers
+ok 179 - notification route is readable only by integration managers
+  ---
+  duration_ms: 1.582168
+  type: 'test'
+  ...
+# Subtest: notification route save calls the service-role RPC with explicit route fields
+ok 180 - notification route save calls the service-role RPC with explicit route fields
+  ---
+  duration_ms: 2.116333
+  type: 'test'
+  ...
+# Subtest: email notification route refuses a read-only mailbox token without send permission
+ok 181 - email notification route refuses a read-only mailbox token without send permission
+  ---
+  duration_ms: 0.808567
+  type: 'test'
+  ...
+# Subtest: OAuth start endpoint requires a signed-in tenant manager and returns only the provider URL
+ok 182 - OAuth start endpoint requires a signed-in tenant manager and returns only the provider URL
+  ---
+  duration_ms: 4.717917
+  type: 'test'
+  ...
+# Subtest: OAuth start endpoint rejects unauthenticated requests before creating provider state
+ok 183 - OAuth start endpoint rejects unauthenticated requests before creating provider state
+  ---
+  duration_ms: 0.338607
+  type: 'test'
+  ...
+# Subtest: OAuth callback consumes provider denial and redirects without exposing provider response details
+ok 184 - OAuth callback consumes provider denial and redirects without exposing provider response details
+  ---
+  duration_ms: 0.765413
+  type: 'test'
+  ...
+# Subtest: Google OAuth start stores hashed one-time state and encrypted PKCE verifier
+ok 185 - Google OAuth start stores hashed one-time state and encrypted PKCE verifier
+  ---
+  duration_ms: 4.62367
+  type: 'test'
+  ...
+# Subtest: Microsoft OAuth start requests offline Mail.Read and binds a configured HTTPS callback
+ok 186 - Microsoft OAuth start requests offline Mail.Read and binds a configured HTTPS callback
+  ---
+  duration_ms: 0.894082
+  type: 'test'
+  ...
+# Subtest: OAuth callback consumes state, decrypts PKCE, exchanges code and stores encrypted mailbox credentials
+ok 187 - OAuth callback consumes state, decrypts PKCE, exchanges code and stores encrypted mailbox credentials
+  ---
+  duration_ms: 26.960644
+  type: 'test'
+  ...
+# Subtest: OAuth provider denial consumes state before redirecting back to the review workspace
+ok 188 - OAuth provider denial consumes state before redirecting back to the review workspace
+  ---
+  duration_ms: 1.40579
+  type: 'test'
+  ...
+# Subtest: OAuth start rate-limits repeated unconsumed authorization states per user and provider
+ok 189 - OAuth start rate-limits repeated unconsumed authorization states per user and provider
+  ---
+  duration_ms: 0.642107
+  type: 'test'
+  ...
+# Subtest: Microsoft OAuth callback provisions a Graph message subscription and persists its secret and expiry
+ok 190 - Microsoft OAuth callback provisions a Graph message subscription and persists its secret and expiry
+  ---
+  duration_ms: 3.095379
+  type: 'test'
+  ...
+# Subtest: Google refresh uses fixed token endpoint and preserves rotated refresh token when provider omits one
+ok 191 - Google refresh uses fixed token endpoint and preserves rotated refresh token when provider omits one
+  ---
+  duration_ms: 2.111966
+  type: 'test'
+  ...
+# Subtest: Microsoft refresh accepts a rotated refresh token and uses a validated tenant authority
+ok 192 - Microsoft refresh accepts a rotated refresh token and uses a validated tenant authority
+  ---
+  duration_ms: 0.381567
+  type: 'test'
+  ...
+# Subtest: refresh rejects missing tokens, invalid tenant IDs and revoked refresh grants
+ok 193 - refresh rejects missing tokens, invalid tenant IDs and revoked refresh grants
+  ---
+  duration_ms: 0.881365
+  type: 'test'
+  ...
+# Subtest: credential resolver serializes concurrent refresh and persists encrypted rotated credentials
+ok 194 - credential resolver serializes concurrent refresh and persists encrypted rotated credentials
+  ---
+  duration_ms: 3.068576
+  type: 'test'
+  ...
+# Subtest: CSV generation requires approved current revision and stores immutable tenant-scoped object
+ok 195 - CSV generation requires approved current revision and stores immutable tenant-scoped object
+  ---
+  duration_ms: 7.188791
+  type: 'test'
+  ...
+# Subtest: XML export remains disabled until Uganda-specific mapping and schema are configured
+ok 196 - XML export remains disabled until Uganda-specific mapping and schema are configured
+  ---
+  duration_ms: 1.742047
+  type: 'test'
+  ...
+# Subtest: output download returns a short-lived signed URL only after download permission
+ok 197 - output download returns a short-lived signed URL only after download permission
+  ---
+  duration_ms: 1.169652
+  type: 'test'
+  ...
+# Subtest: output profile editor saves immutable drafts but cannot bypass the approval workflow
+ok 198 - output profile editor saves immutable drafts but cannot bypass the approval workflow
+  ---
+  duration_ms: 5.66363
+  type: 'test'
+  ...
+# Subtest: XSD upload rejects a non-schema XML document before storage
+ok 199 - XSD upload rejects a non-schema XML document before storage
+  ---
+  duration_ms: 3.485814
+  type: 'test'
+  ...
+# Subtest: output profile listing returns the tenant profiles
+ok 200 - output profile listing returns the tenant profiles
+  ---
+  duration_ms: 1.214267
+  type: 'test'
+  ...
+# Subtest: output profile save forwards explicit ASYCUDA message scope to the versioned RPC
+ok 201 - output profile save forwards explicit ASYCUDA message scope to the versioned RPC
+  ---
+  duration_ms: 1.698139
+  type: 'test'
+  ...
+# Subtest: XML generation rejects unknown message types before selecting a profile
+ok 202 - XML generation rejects unknown message types before selecting a profile
+  ---
+  duration_ms: 0.56803
+  type: 'test'
+  ...
+# Subtest: XSD bundle upload validates local dependencies and stores immutable tenant-scoped files plus a digest manifest
+ok 203 - XSD bundle upload validates local dependencies and stores immutable tenant-scoped files plus a digest manifest
+  ---
+  duration_ms: 22.422371
+  type: 'test'
+  ...
+# Subtest: XSD bundle upload rejects traversal before writing any storage object
+ok 204 - XSD bundle upload rejects traversal before writing any storage object
+  ---
+  duration_ms: 2.160044
+  type: 'test'
+  ...
+# Subtest: XSD bundle upload rejects non-canonical path aliases before writing any object
+ok 205 - XSD bundle upload rejects non-canonical path aliases before writing any object
+  ---
+  duration_ms: 1.797244
+  type: 'test'
+  ...
+# Subtest: CSV export selects the tenant-specific destination profile by target system and profile key
+ok 206 - CSV export selects the tenant-specific destination profile by target system and profile key
+  ---
+  duration_ms: 1.005218
+  type: 'test'
+  ...
+# Subtest: CSV export refuses a non-default company layout when its profile has not been published
+ok 207 - CSV export refuses a non-default company layout when its profile has not been published
+  ---
+  duration_ms: 0.58049
+  type: 'test'
+  ...
+# Subtest: CSV export rejects malformed profile scope before writing output
+ok 208 - CSV export rejects malformed profile scope before writing output
+  ---
+  duration_ms: 0.569131
+  type: 'test'
+  ...
+# Subtest: output profile API rejects mixing CSV and XML mappings in one profile
+ok 209 - output profile API rejects mixing CSV and XML mappings in one profile
+  ---
+  duration_ms: 1.309532
+  type: 'test'
+  ...
+# Subtest: output profile discovery exposes grouped canonical field paths and profile scope conventions
+ok 210 - output profile discovery exposes grouped canonical field paths and profile scope conventions
+  ---
+  duration_ms: 0.625483
+  type: 'test'
+  ...
+# Subtest: admin can save a distinct CSV layout for a named company destination
+ok 211 - admin can save a distinct CSV layout for a named company destination
+  ---
+  duration_ms: 1.323825
+  type: 'test'
+  ...
+# Subtest: output profile change request submission binds an immutable draft and its active base version
+ok 212 - output profile change request submission binds an immutable draft and its active base version
+  ---
+  duration_ms: 1.162874
+  type: 'test'
+  ...
+# Subtest: output profile change decision requires approval permission and delegates atomic publication to database
+ok 213 - output profile change decision requires approval permission and delegates atomic publication to database
+  ---
+  duration_ms: 2.594774
+  type: 'test'
+  ...
+# Subtest: output profile change requests reject short reasons before database mutation
+ok 214 - output profile change requests reject short reasons before database mutation
+  ---
+  duration_ms: 0.980929
+  type: 'test'
+  ...
+# Subtest: output profile change request history is visible only to a manager or authorized approver
+ok 215 - output profile change request history is visible only to a manager or authorized approver
+  ---
+  duration_ms: 0.412103
+  type: 'test'
+  ...
+# Subtest: output profile preview generates a non-persisted CSV sample and records the exact draft test
+ok 216 - output profile preview generates a non-persisted CSV sample and records the exact draft test
+  ---
+  duration_ms: 1.927614
+  type: 'test'
+  ...
+# Subtest: CSV output uses stable headers, RFC4180 quoting and CRLF line endings
+ok 217 - CSV output uses stable headers, RFC4180 quoting and CRLF line endings
+  ---
+  duration_ms: 2.065391
+  type: 'test'
+  ...
+# Subtest: CSV prevents spreadsheet formula injection without changing numeric negatives
+ok 218 - CSV prevents spreadsheet formula injection without changing numeric negatives
+  ---
+  duration_ms: 0.396836
+  type: 'test'
+  ...
+# Subtest: CSV requires configured mandatory values and rejects duplicate headers
+ok 219 - CSV requires configured mandatory values and rejects duplicate headers
+  ---
+  duration_ms: 0.682163
+  type: 'test'
+  ...
+# Subtest: default CSV profile is non-required so incomplete drafts remain exportable only after approval
+ok 220 - default CSV profile is non-required so incomplete drafts remain exportable only after approval
+  ---
+  duration_ms: 0.171317
+  type: 'test'
+  ...
+# Subtest: XML mapping escapes values and supports repeated detail records
+ok 221 - XML mapping escapes values and supports repeated detail records
+  ---
+  duration_ms: 1.573222
+  type: 'test'
+  ...
+# Subtest: XML mapping refuses missing required fields, object-as-scalar and invalid tag names
+ok 222 - XML mapping refuses missing required fields, object-as-scalar and invalid tag names
+  ---
+  duration_ms: 0.318053
+  type: 'test'
+  ...
+# Subtest: XML mapping supports namespace-qualified names and safely escaped attributes
+ok 223 - XML mapping supports namespace-qualified names and safely escaped attributes
+  ---
+  duration_ms: 0.477773
+  type: 'test'
+  ...
+# Subtest: XML mapping validates attribute names and required attribute values
+ok 224 - XML mapping validates attribute names and required attribute values
+  ---
+  duration_ms: 0.230054
+  type: 'test'
+  ...
+# Subtest: XML mapping supports safe conditional nodes for message-specific optional sections
+ok 225 - XML mapping supports safe conditional nodes for message-specific optional sections
+  ---
+  duration_ms: 0.683382
+  type: 'test'
+  ...
+# Subtest: XML mapping applies only allow-listed deterministic transforms and explicit defaults
+ok 226 - XML mapping applies only allow-listed deterministic transforms and explicit defaults
+  ---
+  duration_ms: 0.753933
+  type: 'test'
+  ...
+# Subtest: XML mapping requires declared namespace prefixes and accepts declarations inherited from ancestors
+ok 227 - XML mapping requires declared namespace prefixes and accepts declarations inherited from ancestors
+  ---
+  duration_ms: 0.456019
+  type: 'test'
+  ...
+# Subtest: XML field paths cannot traverse prototype properties
+ok 228 - XML field paths cannot traverse prototype properties
+  ---
+  duration_ms: 0.234025
+  type: 'test'
+  ...
+# Subtest: XML mapping rejects unsafe transforms, malformed conditions and invalid XML code points
+ok 229 - XML mapping rejects unsafe transforms, malformed conditions and invalid XML code points
+  ---
+  duration_ms: 0.24481
+  type: 'test'
+  ...
+# Subtest: XML repeat conditions are evaluated against each repeated item, not the outer shipment
+ok 230 - XML repeat conditions are evaluated against each repeated item, not the outer shipment
+  ---
+  duration_ms: 0.15983
+  type: 'test'
+  ...
+# Subtest: XML mapping does not mistake ordinary attributes beginning with xmlns for namespace declarations
+ok 231 - XML mapping does not mistake ordinary attributes beginning with xmlns for namespace declarations
+  ---
+  duration_ms: 0.22155
+  type: 'test'
+  ...
+# Subtest: output profile history returns a stable descending cursor when another page exists
+ok 232 - output profile history returns a stable descending cursor when another page exists
+  ---
+  duration_ms: 1.56594
+  type: 'test'
+  ...
+# Subtest: output profile history cursor excludes already returned versions
+ok 233 - output profile history cursor excludes already returned versions
+  ---
+  duration_ms: 0.471867
+  type: 'test'
+  ...
+# Subtest: CSV profile preview records an exact draft hash without creating a shipment output
+ok 234 - CSV profile preview records an exact draft hash without creating a shipment output
+  ---
+  duration_ms: 4.125548
+  type: 'test'
+  ...
+# Subtest: failed CSV preview is recorded as failed and cannot be mistaken for a passed test
+ok 235 - failed CSV preview is recorded as failed and cannot be mistaken for a passed test
+  ---
+  duration_ms: 2.687408
+  type: 'test'
+  ...
+# Subtest: XML profile preview validates the exact XML against its stored XSD before recording success
+ok 236 - XML profile preview validates the exact XML against its stored XSD before recording success
+  ---
+  duration_ms: 2.246001
+  type: 'test'
+  ...
+# Subtest: preview refuses to test a stale shipment revision
+ok 237 - preview refuses to test a stale shipment revision
+  ---
+  duration_ms: 0.23444
+  type: 'test'
+  ...
+# Subtest: XML generation verifies the downloaded XSD digest against the immutable profile object key before validation or storage
+ok 238 - XML generation verifies the downloaded XSD digest against the immutable profile object key before validation or storage
+  ---
+  duration_ms: 3.797215
+  type: 'test'
+  ...
+# Subtest: packing list extracts labelled totals and preserves positional rows
+ok 239 - packing list extracts labelled totals and preserves positional rows
+  ---
+  duration_ms: 5.26923
+  type: 'test'
+  ...
+# Subtest: packing slip does not fabricate fields absent from source
+ok 240 - packing slip does not fabricate fields absent from source
+  ---
+  duration_ms: 0.819671
+  type: 'test'
+  ...
+# Subtest: packing list OCR confidence remains separate from calibrated correctness
+ok 241 - packing list OCR confidence remains separate from calibrated correctness
+  ---
+  duration_ms: 0.368799
+  type: 'test'
+  ...
+# Subtest: packing list row-total mismatch is a validation warning, never silently reconciled
+ok 242 - packing list row-total mismatch is a validation warning, never silently reconciled
+  ---
+  duration_ms: 0.348134
+  type: 'test'
+  ...
+# Subtest: online OCR chunks a 23-page PDF into bounded requests and restores original page numbers
+ok 243 - online OCR chunks a 23-page PDF into bounded requests and restores original page numbers
+  ---
+  duration_ms: 3.644535
+  type: 'test'
+  ...
+# Subtest: online OCR refuses incomplete page coverage rather than silently accepting partial OCR
+ok 244 - online OCR refuses incomplete page coverage rather than silently accepting partial OCR
+  ---
+  duration_ms: 0.909424
+  type: 'test'
+  ...
+# Subtest: Phase 27 migration persists bundle provenance and provides service-role-only versioned RPCs
+ok 245 - Phase 27 migration persists bundle provenance and provides service-role-only versioned RPCs
+  ---
+  duration_ms: 5.276674
+  type: 'test'
+  ...
+# Subtest: Phase 30 migration adds private notification routes and service-role-only leased outbox RPCs
+ok 246 - Phase 30 migration adds private notification routes and service-role-only leased outbox RPCs
+  ---
+  duration_ms: 5.365852
+  type: 'test'
+  ...
+# Subtest: Phase 31 pins a notification route and each outbox delivery to one tenant integration
+ok 247 - Phase 31 pins a notification route and each outbox delivery to one tenant integration
+  ---
+  duration_ms: 5.166543
+  type: 'test'
+  ...
+# Subtest: Phase 32 removes notification recipients from audit metadata and expires stale outbox requests
+ok 248 - Phase 32 removes notification recipients from audit metadata and expires stale outbox requests
+  ---
+  duration_ms: 4.645716
+  type: 'test'
+  ...
+# Subtest: phase 35 migration creates tenant-scoped operational profile and ordered checklist with RLS
+ok 249 - phase 35 migration creates tenant-scoped operational profile and ordered checklist with RLS
+  ---
+  duration_ms: 1.009863
+  type: 'test'
+  ...
+# Subtest: phase 35 migration grants settings permission only to company administrators
+ok 250 - phase 35 migration grants settings permission only to company administrators
+  ---
+  duration_ms: 2.744038
+  type: 'test'
+  ...
+# Subtest: phase 35 migration requires ordered onboarding evidence and published/generated outputs
+ok 251 - phase 35 migration requires ordered onboarding evidence and published/generated outputs
+  ---
+  duration_ms: 0.210033
+  type: 'test'
+  ...
+# Subtest: phase 35 onboarding gates require company identity, an active administrator and a real intake source
+ok 252 - phase 35 onboarding gates require company identity, an active administrator and a real intake source
+  ---
+  duration_ms: 0.911845
+  type: 'test'
+  ...
+# Subtest: phase 35 stores blocker reasons as well as completion evidence
+ok 253 - phase 35 stores blocker reasons as well as completion evidence
+  ---
+  duration_ms: 0.227729
+  type: 'test'
+  ...
+# Subtest: phase 35 installs its tenant-initialization trigger in the existing app_private schema
+ok 254 - phase 35 installs its tenant-initialization trigger in the existing app_private schema
+  ---
+  duration_ms: 0.30362
+  type: 'test'
+  ...
+# Subtest: phase 35 function grants and revokes match the exact 11-argument profile RPC signature
+ok 255 - phase 35 function grants and revokes match the exact 11-argument profile RPC signature
+  ---
+  duration_ms: 0.439409
+  type: 'test'
+  ...
+# Subtest: phase 36 creates tenant-isolated change requests and restricts visibility
+ok 256 - phase 36 creates tenant-isolated change requests and restricts visibility
+  ---
+  duration_ms: 1.068689
+  type: 'test'
+  ...
+# Subtest: phase 36 forbids self-approval and checks the active base version has not changed
+ok 257 - phase 36 forbids self-approval and checks the active base version has not changed
+  ---
+  duration_ms: 0.24102
+  type: 'test'
+  ...
+# Subtest: phase 36 publishes by cloning the immutable draft and switching only its exact scope atomically
+ok 258 - phase 36 publishes by cloning the immutable draft and switching only its exact scope atomically
+  ---
+  duration_ms: 1.762758
+  type: 'test'
+  ...
+# Subtest: phase 36 exposes decision RPCs only to service_role
+ok 259 - phase 36 exposes decision RPCs only to service_role
+  ---
+  duration_ms: 1.145144
+  type: 'test'
+  ...
+# Subtest: phase 36 allows company admins to invite a second company administrator
+ok 260 - phase 36 allows company admins to invite a second company administrator
+  ---
+  duration_ms: 0.373311
+  type: 'test'
+  ...
+# Subtest: phase 37 stores tenant-scoped output preview test metadata with RLS
+ok 261 - phase 37 stores tenant-scoped output preview test metadata with RLS
+  ---
+  duration_ms: 1.232088
+  type: 'test'
+  ...
+# Subtest: phase 37 records preview hashes and validates the current shipment revision
+ok 262 - phase 37 records preview hashes and validates the current shipment revision
+  ---
+  duration_ms: 0.655176
+  type: 'test'
+  ...
+# Subtest: phase 37 blocks submission until exact draft has a recent successful current-revision preview
+ok 263 - phase 37 blocks submission until exact draft has a recent successful current-revision preview
+  ---
+  duration_ms: 2.464047
+  type: 'test'
+  ...
+# Subtest: phase 37 rechecks preview freshness at independent approval, not only at submission
+ok 264 - phase 37 rechecks preview freshness at independent approval, not only at submission
+  ---
+  duration_ms: 0.508238
+  type: 'test'
+  ...
+# Subtest: phase 41 migration creates tenant-bound sessions and samples with private service-only storage
+ok 265 - phase 41 migration creates tenant-bound sessions and samples with private service-only storage
+  ---
+  duration_ms: 4.946907
+  type: 'test'
+  ...
+# Subtest: phase 43 exposes only service-role platform configuration RPCs
+ok 266 - phase 43 exposes only service-role platform configuration RPCs
+  ---
+  duration_ms: 1.707478
+  type: 'test'
+  ...
+# Subtest: phase 43 records platform actor, reason and metadata in same transaction
+ok 267 - phase 43 records platform actor, reason and metadata in same transaction
+  ---
+  duration_ms: 0.304161
+  type: 'test'
+  ...
+# Subtest: phase 44 restricts all background job claims to active tenants
+ok 268 - phase 44 restricts all background job claims to active tenants
+  ---
+  duration_ms: 1.351642
+  type: 'test'
+  ...
+# Subtest: phase 44 does not delete or immediately dead-letter suspended tenant work
+ok 269 - phase 44 does not delete or immediately dead-letter suspended tenant work
+  ---
+  duration_ms: 0.90068
+  type: 'test'
+  ...
+# Subtest: Phase 46 invitation migration is archived and superseded by direct account creation
+ok 270 - Phase 46 invitation migration is archived and superseded by direct account creation
+  ---
+  duration_ms: 6.799626
+  type: 'test'
+  ...
+# Subtest: phase 47 restricts platform sample RPCs to service role and active tenants
+ok 271 - phase 47 restricts platform sample RPCs to service role and active tenants
+  ---
+  duration_ms: 1.876185
+  type: 'test'
+  ...
+# Subtest: phase 47 storage object key validation matches the application key including the extension dot
+ok 272 - phase 47 storage object key validation matches the application key including the extension dot
+  ---
+  duration_ms: 0.26489
+  type: 'test'
+  ...
+# Subtest: Phase 48 persists bounded, versioned structural analysis and restricts its RPC
+ok 273 - Phase 48 persists bounded, versioned structural analysis and restricts its RPC
+  ---
+  duration_ms: 7.398375
+  type: 'test'
+  ...
+# Subtest: Phase 50 limits audit history visibility to company administrators
+ok 274 - Phase 50 limits audit history visibility to company administrators
+  ---
+  duration_ms: 1.524114
+  type: 'test'
+  ...
+# Subtest: Phase 50 removes ordinary authenticated deletion of original shipment files
+ok 275 - Phase 50 removes ordinary authenticated deletion of original shipment files
+  ---
+  duration_ms: 0.395254
+  type: 'test'
+  ...
+# Subtest: Phase 50 does not delete business records or audit history
+ok 276 - Phase 50 does not delete business records or audit history
+  ---
+  duration_ms: 0.213161
+  type: 'test'
+  ...
+# Subtest: recovered bootstrap migrations no longer contain placeholder-only bodies
+ok 277 - recovered bootstrap migrations no longer contain placeholder-only bodies
+  ---
+  duration_ms: 12.867723
+  type: 'test'
+  ...
+# Subtest: shipment source bucket bootstrap is private and bounded to 50 MiB
+ok 278 - shipment source bucket bootstrap is private and bounded to 50 MiB
+  ---
+  duration_ms: 1.327549
+  type: 'test'
+  ...
+# Subtest: Phase 50 RLS policies evaluate auth.uid through initplan-safe scalar subqueries
+ok 279 - Phase 50 RLS policies evaluate auth.uid through initplan-safe scalar subqueries
+  ---
+  duration_ms: 1.478349
+  type: 'test'
+  ...
+# Subtest: phase 51 creates a server-only account-action ledger without credential columns
+ok 280 - phase 51 creates a server-only account-action ledger without credential columns
+  ---
+  duration_ms: 1.131175
+  type: 'test'
+  ...
+# Subtest: phase 51 direct employee creation creates an active operational employee by default
+ok 281 - phase 51 direct employee creation creates an active operational employee by default
+  ---
+  duration_ms: 1.464543
+  type: 'test'
+  ...
+# Subtest: phase 51 platform tenant creation creates the first company administrator as active
+ok 282 - phase 51 platform tenant creation creates the first company administrator as active
+  ---
+  duration_ms: 0.286916
+  type: 'test'
+  ...
+# Subtest: phase 51 deactivation and reactivation revoke sessions and preserve history
+ok 283 - phase 51 deactivation and reactivation revoke sessions and preserve history
+  ---
+  duration_ms: 0.455142
+  type: 'test'
+  ...
+# Subtest: phase 51 password reset uses action tracking and never stores or audits the password
+ok 284 - phase 51 password reset uses action tracking and never stores or audits the password
+  ---
+  duration_ms: 0.321403
+  type: 'test'
+  ...
+# Subtest: phase 51 removes legacy invitation RPCs and blocks invited membership status
+ok 285 - phase 51 removes legacy invitation RPCs and blocks invited membership status
+  ---
+  duration_ms: 0.283737
+  type: 'test'
+  ...
+# Subtest: phase 51 privileged RPCs are service-role-only
+ok 286 - phase 51 privileged RPCs are service-role-only
+  ---
+  duration_ms: 1.527282
+  type: 'test'
+  ...
+# Subtest: Phase 52 adds tenant-scoped audit indexes and an administrator permission guard
+ok 287 - Phase 52 adds tenant-scoped audit indexes and an administrator permission guard
+  ---
+  duration_ms: 1.072896
+  type: 'test'
+  ...
+# Subtest: Phase 52 logs audit searches and exports without recording secret values
+ok 288 - Phase 52 logs audit searches and exports without recording secret values
+  ---
+  duration_ms: 0.296285
+  type: 'test'
+  ...
+# Subtest: Phase 52 audit access RPC is service-role-only and validates bounded inputs
+ok 289 - Phase 52 audit access RPC is service-role-only and validates bounded inputs
+  ---
+  duration_ms: 1.692918
+  type: 'test'
+  ...
+# Subtest: Phase 52 hardening explicitly rejects NULL action and export format
+ok 290 - Phase 52 hardening explicitly rejects NULL action and export format
+  ---
+  duration_ms: 0.171052
+  type: 'test'
+  ...
+# Subtest: Phase 53 records durable Auth progress without storing credential material
+ok 291 - Phase 53 records durable Auth progress without storing credential material
+  ---
+  duration_ms: 1.3155
+  type: 'test'
+  ...
+# Subtest: Phase 53 recovery RPCs are service-role-only and lease guarded
+ok 292 - Phase 53 recovery RPCs are service-role-only and lease guarded
+  ---
+  duration_ms: 0.372802
+  type: 'test'
+  ...
+# Subtest: Phase 53 does not delete company, shipment, document or audit history
+ok 293 - Phase 53 does not delete company, shipment, document or audit history
+  ---
+  duration_ms: 0.224347
+  type: 'test'
+  ...
+# Subtest: Phase 54: every tenant-readable business table has RLS enabled in migrations
+ok 294 - Phase 54: every tenant-readable business table has RLS enabled in migrations
+  ---
+  duration_ms: 61.017342
+  type: 'test'
+  ...
+# Subtest: Phase 54: tenant-readable policies require active membership or a tenant permission
+ok 295 - Phase 54: tenant-readable policies require active membership or a tenant permission
+  ---
+  duration_ms: 19.568599
+  type: 'test'
+  ...
+# Subtest: Phase 54: internal queues, credentials and platform-only format samples are RLS-enabled and closed to browser roles
+ok 296 - Phase 54: internal queues, credentials and platform-only format samples are RLS-enabled and closed to browser roles
+  ---
+  duration_ms: 10.395617
+  type: 'test'
+  ...
+# Subtest: Phase 54: all business file buckets are private and tenant object keys begin with the tenant UUID
+ok 297 - Phase 54: all business file buckets are private and tenant object keys begin with the tenant UUID
+  ---
+  duration_ms: 0.788785
+  type: 'test'
+  ...
+# Subtest: Phase 54: original-document storage has no ordinary authenticated DELETE policy
+ok 298 - Phase 54: original-document storage has no ordinary authenticated DELETE policy
+  ---
+  duration_ms: 0.451053
+  type: 'test'
+  ...
+# Subtest: Phase 54: generated-output reads are tied to tenant-owned output metadata and download permission
+ok 299 - Phase 54: generated-output reads are tied to tenant-owned output metadata and download permission
+  ---
+  duration_ms: 0.482403
+  type: 'test'
+  ...
+# Subtest: Phase 54: privileged database functions are explicitly revoked from public and browser roles in migrations
+ok 300 - Phase 54: privileged database functions are explicitly revoked from public and browser roles in migrations
+  ---
+  duration_ms: 5.418703
+  type: 'test'
+  ...
+# Subtest: Phase 54 fix: permission-based RLS uses auth.uid() and grants only authenticated execution
+ok 301 - Phase 54 fix: permission-based RLS uses auth.uid() and grants only authenticated execution
+  ---
+  duration_ms: 0.702986
+  type: 'test'
+  ...
+# Subtest: Phase 57 migration stores versioned reconciliation source snapshots
+ok 302 - Phase 57 migration stores versioned reconciliation source snapshots
+  ---
+  duration_ms: 6.800366
+  type: 'test'
+  ...
+# Subtest: Phase 57 acceptance checks latest document and extraction state inside the transaction
+ok 303 - Phase 57 acceptance checks latest document and extraction state inside the transaction
+  ---
+  duration_ms: 1.931826
+  type: 'test'
+  ...
+# Subtest: Phase 57 does not grant the snapshot verifier to end-user roles
+ok 304 - Phase 57 does not grant the snapshot verifier to end-user roles
+  ---
+  duration_ms: 1.178484
+  type: 'test'
+  ...
+# Subtest: Phase 57 serializes document-version changes and new processing attempts against acceptance
+ok 305 - Phase 57 serializes document-version changes and new processing attempts against acceptance
+  ---
+  duration_ms: 2.093059
+  type: 'test'
+  ...
+# Subtest: Phase 57 prevents later mutation of the stored source snapshot
+ok 306 - Phase 57 prevents later mutation of the stored source snapshot
+  ---
+  duration_ms: 1.085266
+  type: 'test'
+  ...
+# Subtest: reject endpoint requires a reason and calls the reasoned lifecycle RPC
+ok 307 - reject endpoint requires a reason and calls the reasoned lifecycle RPC
+  ---
+  duration_ms: 10.216229
+  type: 'test'
+  ...
+# Subtest: reopen endpoint requires a reason and calls the guarded reopen RPC
+ok 308 - reopen endpoint requires a reason and calls the guarded reopen RPC
+  ---
+  duration_ms: 5.675681
+  type: 'test'
+  ...
+# Subtest: reject and reopen endpoints reject short reasons before database mutation
+ok 309 - reject and reopen endpoints reject short reasons before database mutation
+  ---
+  duration_ms: 2.937929
+  type: 'test'
+  ...
+# Subtest: Phase 58 migration enforces immutable lifecycle history and legal state transitions
+ok 310 - Phase 58 migration enforces immutable lifecycle history and legal state transitions
+  ---
+  duration_ms: 3.739986
+  type: 'test'
+  ...
+# Subtest: 59-71 migration creates tenant-scoped provenance, quarantine, intake, retry, review, validation, exception and notification records
+ok 311 - 59-71 migration creates tenant-scoped provenance, quarantine, intake, retry, review, validation, exception and notification records
+  ---
+  duration_ms: 1.551259
+  type: 'test'
+  ...
+# Subtest: 59-71 migration keeps all new tenant tables RLS protected and write paths mediated
+ok 312 - 59-71 migration keeps all new tenant tables RLS protected and write paths mediated
+  ---
+  duration_ms: 0.246914
+  type: 'test'
+  ...
+# Subtest: 70: exception transitions are serialized and audited in one transaction
+ok 313 - 70: exception transitions are serialized and audited in one transaction
+  ---
+  duration_ms: 0.214847
+  type: 'test'
+  ...
+# Subtest: 63: processing worker fails closed when required scan is missing or mismatched
+ok 314 - 63: processing worker fails closed when required scan is missing or mismatched
+  ---
+  duration_ms: 7.691923
+  type: 'test'
+  ...
+# Subtest: 63: document processing only accepts clean, released scans with the exact immutable source hash
+ok 315 - 63: document processing only accepts clean, released scans with the exact immutable source hash
+  ---
+  duration_ms: 0.290832
+  type: 'test'
+  ...
+# Subtest: 68: reject and return-for-correction decisions bind to an immutable revision and audit reason
+ok 316 - 68: reject and return-for-correction decisions bind to an immutable revision and audit reason
+  ---
+  duration_ms: 0.197556
+  type: 'test'
+  ...
+# Subtest: 71: reminders are opt-in, bounded, and do not recursively schedule reminder reminders
+ok 317 - 71: reminders are opt-in, bounded, and do not recursively schedule reminder reminders
+  ---
+  duration_ms: 0.316578
+  type: 'test'
+  ...
+# Subtest: 59: master B/L and multi-entry manifests can be parent-linked to multiple HBL shipment groups without allowing HBL reuse
+ok 318 - 59: master B/L and multi-entry manifests can be parent-linked to multiple HBL shipment groups without allowing HBL reuse
+  ---
+  duration_ms: 0.237303
+  type: 'test'
+  ...
+# Subtest: 59: approval materializes auditable MBL-to-HBL parent relationships and blocks missing parent masters
+ok 319 - 59: approval materializes auditable MBL-to-HBL parent relationships and blocks missing parent masters
+  ---
+  duration_ms: 0.298029
+  type: 'test'
+  ...
+# Subtest: 60-65: internal evidence and worker telemetry are not readable by ordinary active tenant members
+ok 320 - 60-65: internal evidence and worker telemetry are not readable by ordinary active tenant members
+  ---
+  duration_ms: 0.800371
+  type: 'test'
+  ...
+# Subtest: 64-65: durable intake receipts and append-only job attempt history are tenant scoped
+ok 321 - 64-65: durable intake receipts and append-only job attempt history are tenant scoped
+  ---
+  duration_ms: 0.164007
+  type: 'test'
+  ...
+# Subtest: 61: field quality scores are persisted atomically and bounded
+ok 322 - 61: field quality scores are persisted atomically and bounded
+  ---
+  duration_ms: 0.171546
+  type: 'test'
+  ...
+# Subtest: 63 and 70: failed malware scans create deduplicated tenant exceptions without exposing scanner payloads to ordinary users
+ok 323 - 63 and 70: failed malware scans create deduplicated tenant exceptions without exposing scanner payloads to ordinary users
+  ---
+  duration_ms: 0.175978
+  type: 'test'
+  ...
+# Subtest: 61: calibration bins are stored separately from held-out evaluation and applied only with sufficient samples
+ok 324 - 61: calibration bins are stored separately from held-out evaluation and applied only with sufficient samples
+  ---
+  duration_ms: 0.063176
+  type: 'test'
+  ...
+# Subtest: Phases 72-77 migration adds immutable onboarding evidence and CSV options to profile versions
+ok 325 - Phases 72-77 migration adds immutable onboarding evidence and CSV options to profile versions
+  ---
+  duration_ms: 1.162119
+  type: 'test'
+  ...
+# Subtest: platform output-profile RPCs are restricted to service_role and audited
+ok 326 - platform output-profile RPCs are restricted to service_role and audited
+  ---
+  duration_ms: 0.604669
+  type: 'test'
+  ...
+# Subtest: publication requires a recent successful preview against the current shipment revision
+ok 327 - publication requires a recent successful preview against the current shipment revision
+  ---
+  duration_ms: 1.16975
+  type: 'test'
+  ...
+# Subtest: 59: exact identifiers create tenant-local suggestions only, never auto-links
+ok 328 - 59: exact identifiers create tenant-local suggestions only, never auto-links
+  ---
+  duration_ms: 11.545198
+  type: 'test'
+  ...
+# Subtest: 59: MBL/HBL hierarchy must match parent master
+ok 329 - 59: MBL/HBL hierarchy must match parent master
+  ---
+  duration_ms: 0.614127
+  type: 'test'
+  ...
+# Subtest: 60: provenance hash detects any evidence mutation
+ok 330 - 60: provenance hash detects any evidence mutation
+  ---
+  duration_ms: 1.106432
+  type: 'test'
+  ...
+# Subtest: 61: uncalibrated and conflicting critical fields remain review-required
+ok 331 - 61: uncalibrated and conflicting critical fields remain review-required
+  ---
+  duration_ms: 0.442565
+  type: 'test'
+  ...
+# Subtest: 63: upload signature check quarantines until explicit clean release
+ok 332 - 63: upload signature check quarantines until explicit clean release
+  ---
+  duration_ms: 0.615806
+  type: 'test'
+  ...
+# Subtest: 64: durable intake acknowledgment requires persisted event, attachment and verified original
+ok 333 - 64: durable intake acknowledgment requires persisted event, attachment and verified original
+  ---
+  duration_ms: 0.390121
+  type: 'test'
+  ...
+# Subtest: 65: retries are bounded and permanent failures dead-letter
+ok 334 - 65: retries are bounded and permanent failures dead-letter
+  ---
+  duration_ms: 0.218725
+  type: 'test'
+  ...
+# Subtest: 65: permanent failure classification and expired lease reclaim
+ok 335 - 65: permanent failure classification and expired lease reclaim
+  ---
+  duration_ms: 0.197393
+  type: 'test'
+  ...
+# Subtest: 70: exception transitions require reasons and valid ownership
+ok 336 - 70: exception transitions require reasons and valid ownership
+  ---
+  duration_ms: 0.609559
+  type: 'test'
+  ...
+# Subtest: 71: reminders are capped and deadline-aware
+ok 337 - 71: reminders are capped and deadline-aware
+  ---
+  duration_ms: 0.542394
+  type: 'test'
+  ...
+# Subtest: 63: malware scanner fails closed on missing scanner and bounded timeout result
+ok 338 - 63: malware scanner fails closed on missing scanner and bounded timeout result
+  ---
+  duration_ms: 0.944536
+  type: 'test'
+  ...
+# Subtest: 71: reminder scheduler calls bounded database dispatcher
+ok 339 - 71: reminder scheduler calls bounded database dispatcher
+  ---
+  duration_ms: 0.622066
+  type: 'test'
+  ...
+# Subtest: 61: confidence is calibrated only from sufficiently populated non-held-out bins
+ok 340 - 61: confidence is calibrated only from sufficiently populated non-held-out bins
+  ---
+  duration_ms: 0.49944
+  type: 'test'
+  ...
+# Subtest: prospect CRM data is platform-scoped, RLS-enabled and not exposed to browser roles
+ok 341 - prospect CRM data is platform-scoped, RLS-enabled and not exposed to browser roles
+  ---
+  duration_ms: 1.340163
+  type: 'test'
+  ...
+# Subtest: prospect lifecycle is audited transactionally and conversion cannot be a simple status update
+ok 342 - prospect lifecycle is audited transactionally and conversion cannot be a simple status update
+  ---
+  duration_ms: 0.330879
+  type: 'test'
+  ...
+# Subtest: prospect consent requires authority, exact text, purpose and minimum processing scopes
+ok 343 - prospect consent requires authority, exact text, purpose and minimum processing scopes
+  ---
+  duration_ms: 0.28183
+  type: 'test'
+  ...
+# Subtest: demo workspace has no tenant identity, deterministic isolated prefix and consent-bound expiry
+ok 344 - demo workspace has no tenant identity, deterministic isolated prefix and consent-bound expiry
+  ---
+  duration_ms: 0.332432
+  type: 'test'
+  ...
+# Subtest: all privileged prospect RPCs are restricted to service_role execution
+ok 345 - all privileged prospect RPCs are restricted to service_role execution
+  ---
+  duration_ms: 0.213155
+  type: 'test'
+  ...
+# Subtest: demo document storage is private and database metadata has no browser access or delete path
+ok 346 - demo document storage is private and database metadata has no browser access or delete path
+  ---
+  duration_ms: 0.724666
+  type: 'test'
+  ...
+# Subtest: demo document reservation binds consent, workspace prefix, hash and idempotency
+ok 347 - demo document reservation binds consent, workspace prefix, hash and idempotency
+  ---
+  duration_ms: 0.448368
+  type: 'test'
+  ...
+# Subtest: demo workspace activation requires private storage and active consent
+ok 348 - demo workspace activation requires private storage and active consent
+  ---
+  duration_ms: 0.217133
+  type: 'test'
+  ...
+# Subtest: demo processing jobs and runs are isolated from production tenant schema
+ok 349 - demo processing jobs and runs are isolated from production tenant schema
+  ---
+  duration_ms: 1.627773
+  type: 'test'
+  ...
+# Subtest: processing request requires ready workspace, active consent and clean scanned document
+ok 350 - processing request requires ready workspace, active consent and clean scanned document
+  ---
+  duration_ms: 0.253279
+  type: 'test'
+  ...
+# Subtest: worker queue uses bounded SKIP LOCKED leases and rechecks scope at completion
+ok 351 - worker queue uses bounded SKIP LOCKED leases and rechecks scope at completion
+  ---
+  duration_ms: 1.369244
+  type: 'test'
+  ...
+# Subtest: processing completion persists only demo extraction payload and audit events
+ok 352 - processing completion persists only demo extraction payload and audit events
+  ---
+  duration_ms: 0.354711
+  type: 'test'
+  ...
+# Subtest: demo field decisions are append-only and revision bound
+ok 353 - demo field decisions are append-only and revision bound
+  ---
+  duration_ms: 1.233077
+  type: 'test'
+  ...
+# Subtest: field decision RPC rechecks consent, workspace and clean original document
+ok 354 - field decision RPC rechecks consent, workspace and clean original document
+  ---
+  duration_ms: 0.20025
+  type: 'test'
+  ...
+# Subtest: demo document list requires allowlisted platform administrator
+ok 355 - demo document list requires allowlisted platform administrator
+  ---
+  duration_ms: 1.244164
+  type: 'test'
+  ...
+# Subtest: demo document listing verifies consent and records the access event
+ok 356 - demo document listing verifies consent and records the access event
+  ---
+  duration_ms: 0.817962
+  type: 'test'
+  ...
+# Subtest: demo preview refuses unscanned or infected documents
+ok 357 - demo preview refuses unscanned or infected documents
+  ---
+  duration_ms: 0.656136
+  type: 'test'
+  ...
+# Subtest: demo preview issues a 60-second signed URL only after clean scan and records audit
+ok 358 - demo preview issues a 60-second signed URL only after clean scan and records audit
+  ---
+  duration_ms: 0.429409
+  type: 'test'
+  ...
+# Subtest: withdrawn consent blocks demo document access before listing or signing
+ok 359 - withdrawn consent blocks demo document access before listing or signing
+  ---
+  duration_ms: 0.302035
+  type: 'test'
+  ...
+# Subtest: demo preview fails closed if audit persistence fails
+ok 360 - demo preview fails closed if audit persistence fails
+  ---
+  duration_ms: 0.251921
+  type: 'test'
+  ...
+# Subtest: demo processing request is allowlist protected and requires an idempotency key
+ok 361 - demo processing request is allowlist protected and requires an idempotency key
+  ---
+  duration_ms: 1.680121
+  type: 'test'
+  ...
+# Subtest: demo processing request delegates clean-file, consent and ready-workspace gates to database transaction
+ok 362 - demo processing request delegates clean-file, consent and ready-workspace gates to database transaction
+  ---
+  duration_ms: 0.350604
+  type: 'test'
+  ...
+# Subtest: replayed processing requests return the existing job without duplicate submission
+ok 363 - replayed processing requests return the existing job without duplicate submission
+  ---
+  duration_ms: 0.325087
+  type: 'test'
+  ...
+# Subtest: consent withdrawal, workspace state and scan failures block job creation
+ok 364 - consent withdrawal, workspace state and scan failures block job creation
+  ---
+  duration_ms: 0.428437
+  type: 'test'
+  ...
+# Subtest: demo review returns source document and extracted fields side by side with short-lived URL
+ok 365 - demo review returns source document and extracted fields side by side with short-lived URL
+  ---
+  duration_ms: 1.986632
+  type: 'test'
+  ...
+# Subtest: demo review rejects documents outside clean scan status
+ok 366 - demo review rejects documents outside clean scan status
+  ---
+  duration_ms: 0.47847
+  type: 'test'
+  ...
+# Subtest: demo field decision records a reason and optimistic review revision
+ok 367 - demo field decision records a reason and optimistic review revision
+  ---
+  duration_ms: 0.486579
+  type: 'test'
+  ...
+# Subtest: stale review revision is rejected and never silently overwrites a correction
+ok 368 - stale review revision is rejected and never silently overwrites a correction
+  ---
+  duration_ms: 0.435741
+  type: 'test'
+  ...
+# Subtest: demo review fails closed when audit event cannot be recorded
+ok 369 - demo review fails closed when audit event cannot be recorded
+  ---
+  duration_ms: 0.350019
+  type: 'test'
+  ...
+# Subtest: demo upload requires an authenticated allowlisted platform administrator
+ok 370 - demo upload requires an authenticated allowlisted platform administrator
+  ---
+  duration_ms: 2.257019
+  type: 'test'
+  ...
+# Subtest: demo upload fails closed before storage when private malware scanner is not configured
+ok 371 - demo upload fails closed before storage when private malware scanner is not configured
+  ---
+  duration_ms: 0.403967
+  type: 'test'
+  ...
+# Subtest: clean demo upload is hash-checked, stored privately and remains unprocessed
+ok 372 - clean demo upload is hash-checked, stored privately and remains unprocessed
+  ---
+  duration_ms: 3.552102
+  type: 'test'
+  ...
+# Subtest: infected and scanner-error demo files remain quarantined and never start processing
+ok 373 - infected and scanner-error demo files remain quarantined and never start processing
+  ---
+  duration_ms: 0.819691
+  type: 'test'
+  ...
+# Subtest: demo upload rejects mismatched or unsafe file metadata before reserving storage
+ok 374 - demo upload rejects mismatched or unsafe file metadata before reserving storage
+  ---
+  duration_ms: 0.519108
+  type: 'test'
+  ...
+# Subtest: demo upload storage failures are recorded and do not proceed to scanning
+ok 375 - demo upload storage failures are recorded and do not proceed to scanning
+  ---
+  duration_ms: 0.326677
+  type: 'test'
+  ...
+# Subtest: same idempotency key returns the existing document without uploading or rescanning
+ok 376 - same idempotency key returns the existing document without uploading or rescanning
+  ---
+  duration_ms: 1.054459
+  type: 'test'
+  ...
+# Subtest: a duplicate document hash is rejected rather than silently linked twice
+ok 377 - a duplicate document hash is rejected rather than silently linked twice
+  ---
+  duration_ms: 0.630975
+  type: 'test'
+  ...
+# Subtest: platform format collection requires allowlisted platform identity before admin client creation
+ok 378 - platform format collection requires allowlisted platform identity before admin client creation
+  ---
+  duration_ms: 2.696108
+  type: 'test'
+  ...
+# Subtest: platform format collection creates a reasoned session through service-role RPC
+ok 379 - platform format collection creates a reasoned session through service-role RPC
+  ---
+  duration_ms: 0.965574
+  type: 'test'
+  ...
+# Subtest: platform format collection rejects missing audit reason before admin client creation
+ok 380 - platform format collection rejects missing audit reason before admin client creation
+  ---
+  duration_ms: 0.399733
+  type: 'test'
+  ...
+# Subtest: platform sample download returns a short-lived URL only to allowlisted administrators
+ok 381 - platform sample download returns a short-lived URL only to allowlisted administrators
+  ---
+  duration_ms: 0.520624
+  type: 'test'
+  ...
+# Subtest: platform sample structural analysis verifies stored bytes and saves an audited report
+ok 382 - platform sample structural analysis verifies stored bytes and saves an audited report
+  ---
+  duration_ms: 19.181413
+  type: 'test'
+  ...
+# Subtest: platform sample analysis refuses stored-byte hash mismatches
+ok 383 - platform sample analysis refuses stored-byte hash mismatches
+  ---
+  duration_ms: 0.764572
+  type: 'test'
+  ...
+# Subtest: platform sample analysis fails closed when a pending sample has no configured malware scanner
+ok 384 - platform sample analysis fails closed when a pending sample has no configured malware scanner
+  ---
+  duration_ms: 2.945396
+  type: 'test'
+  ...
+# Subtest: platform output profile endpoints deny non-allowlisted users before creating a service client
+ok 385 - platform output profile endpoints deny non-allowlisted users before creating a service client
+  ---
+  duration_ms: 2.633673
+  type: 'test'
+  ...
+# Subtest: platform output profile list is available only after platform-admin allowlist validation
+ok 386 - platform output profile list is available only after platform-admin allowlist validation
+  ---
+  duration_ms: 0.674704
+  type: 'test'
+  ...
+# Subtest: platform output profile save binds only clean analyzed sample hashes to the tenant onboarding session
+ok 387 - platform output profile save binds only clean analyzed sample hashes to the tenant onboarding session
+  ---
+  duration_ms: 1.423946
+  type: 'test'
+  ...
+# Subtest: platform output profile save rejects sample analysis that has not passed malware scan
+ok 388 - platform output profile save rejects sample analysis that has not passed malware scan
+  ---
+  duration_ms: 0.771551
+  type: 'test'
+  ...
+# Subtest: XSD bundle upload is content-addressed, private-storage-only and audited with actor/session/reason
+ok 389 - XSD bundle upload is content-addressed, private-storage-only and audited with actor/session/reason
+  ---
+  duration_ms: 1.544438
+  type: 'test'
+  ...
+# Subtest: XML mapping suggestion endpoint is platform-admin-only and uses the analyzed tenant sample
+ok 390 - XML mapping suggestion endpoint is platform-admin-only and uses the analyzed tenant sample
+  ---
+  duration_ms: 0.831621
+  type: 'test'
+  ...
+# Subtest: prospect CRM refuses unauthenticated requests
+ok 391 - prospect CRM refuses unauthenticated requests
+  ---
+  duration_ms: 1.754449
+  type: 'test'
+  ...
+# Subtest: prospect CRM is restricted to the configured platform-admin allowlist
+ok 392 - prospect CRM is restricted to the configured platform-admin allowlist
+  ---
+  duration_ms: 0.823001
+  type: 'test'
+  ...
+# Subtest: prospect creation calls the transactional RPC with authenticated actor identity
+ok 393 - prospect creation calls the transactional RPC with authenticated actor identity
+  ---
+  duration_ms: 0.806111
+  type: 'test'
+  ...
+# Subtest: prospect listing uses validated keyset cursor and returns a next cursor
+ok 394 - prospect listing uses validated keyset cursor and returns a next cursor
+  ---
+  duration_ms: 1.215867
+  type: 'test'
+  ...
+# Subtest: prospect status updates use the authenticated actor and never permit implicit conversion
+ok 395 - prospect status updates use the authenticated actor and never permit implicit conversion
+  ---
+  duration_ms: 1.488508
+  type: 'test'
+  ...
+# Subtest: prospect notes are persisted through the audit-producing RPC
+ok 396 - prospect notes are persisted through the audit-producing RPC
+  ---
+  duration_ms: 1.476346
+  type: 'test'
+  ...
+# Subtest: oversized prospect requests are rejected before database calls
+ok 397 - oversized prospect requests are rejected before database calls
+  ---
+  duration_ms: 4.34635
+  type: 'test'
+  ...
+# Subtest: prospect consent records the exact accepted text and required scopes through a privileged RPC
+ok 398 - prospect consent records the exact accepted text and required scopes through a privileged RPC
+  ---
+  duration_ms: 2.175043
+  type: 'test'
+  ...
+# Subtest: demo workspace provisioning delegates consent and expiry enforcement to a transaction
+ok 399 - demo workspace provisioning delegates consent and expiry enforcement to a transaction
+  ---
+  duration_ms: 0.985182
+  type: 'test'
+  ...
+# Subtest: consent withdrawal invokes the guarded transaction and records the reason
+ok 400 - consent withdrawal invokes the guarded transaction and records the reason
+  ---
+  duration_ms: 1.088666
+  type: 'test'
+  ...
+# Subtest: demo workspace activation is delegated to a consent- and storage-guarded RPC
+ok 401 - demo workspace activation is delegated to a consent- and storage-guarded RPC
+  ---
+  duration_ms: 1.196874
+  type: 'test'
+  ...
+# Subtest: bounded downloader rejects untrusted hosts, redirects, and oversized bodies
+ok 402 - bounded downloader rejects untrusted hosts, redirects, and oversized bodies
+  ---
+  duration_ms: 20.377789
+  type: 'test'
+  ...
+# Subtest: bounded downloader returns bytes and verified response metadata
+ok 403 - bounded downloader returns bytes and verified response metadata
+  ---
+  duration_ms: 1.41889
+  type: 'test'
+  ...
+# Subtest: Meta webhook parser extracts document messages without trusting arbitrary payload fields
+ok 404 - Meta webhook parser extracts document messages without trusting arbitrary payload fields
+  ---
+  duration_ms: 0.270952
+  type: 'test'
+  ...
+# Subtest: Gmail and Graph parsers select actual file attachments and omit inline content
+ok 405 - Gmail and Graph parsers select actual file attachments and omit inline content
+  ---
+  duration_ms: 0.371171
+  type: 'test'
+  ...
+# Subtest: intake orchestrator validates, hashes, uploads, and commits each attachment
+ok 406 - intake orchestrator validates, hashes, uploads, and commits each attachment
+  ---
+  duration_ms: 3.704544
+  type: 'test'
+  ...
+# Subtest: intake retry reconciles an existing identical object without overwriting
+ok 407 - intake retry reconciles an existing identical object without overwriting
+  ---
+  duration_ms: 0.803765
+  type: 'test'
+  ...
+# Subtest: intake rejects declared-size mismatch and never commits storage metadata
+ok 408 - intake rejects declared-size mismatch and never commits storage metadata
+  ---
+  duration_ms: 0.39416
+  type: 'test'
+  ...
+# Subtest: manual upload requires authenticated active tenant membership and provisions its integration
+ok 409 - manual upload requires authenticated active tenant membership and provisions its integration
+  ---
+  duration_ms: 1.472835
+  type: 'test'
+  ...
+# Subtest: Meta webhook verifies GET challenge and rejects invalid POST signatures
+ok 410 - Meta webhook verifies GET challenge and rejects invalid POST signatures
+  ---
+  duration_ms: 1.274168
+  type: 'test'
+  ...
+# Subtest: Meta webhook registers media metadata and returns quickly without downloading files
+ok 411 - Meta webhook registers media metadata and returns quickly without downloading files
+  ---
+  duration_ms: 2.352458
+  type: 'test'
+  ...
+# Subtest: raw request reader enforces byte limit and declared content length
+ok 412 - raw request reader enforces byte limit and declared content length
+  ---
+  duration_ms: 0.742975
+  type: 'test'
+  ...
+# Subtest: worker completes a previously stored manual event without requiring provider credentials
+ok 413 - worker completes a previously stored manual event without requiring provider credentials
+  ---
+  duration_ms: 1.426723
+  type: 'test'
+  ...
+# Subtest: manual upload HTTP boundary requires bearer auth and idempotency key
+ok 414 - manual upload HTTP boundary requires bearer auth and idempotency key
+  ---
+  duration_ms: 0.607504
+  type: 'test'
+  ...
+# Subtest: manual upload HTTP boundary authenticates, checks tenant, and accepts a PDF
+ok 415 - manual upload HTTP boundary authenticates, checks tenant, and accepts a PDF
+  ---
+  duration_ms: 0.730861
+  type: 'test'
+  ...
+# Subtest: integration credentials are AES-GCM encrypted and bound to tenant and integration
+ok 416 - integration credentials are AES-GCM encrypted and bound to tenant and integration
+  ---
+  duration_ms: 1.552482
+  type: 'test'
+  ...
+# Subtest: Gmail attachment download decodes base64url and enforces decoded byte length
+ok 417 - Gmail attachment download decodes base64url and enforces decoded byte length
+  ---
+  duration_ms: 1.648643
+  type: 'test'
+  ...
+# Subtest: Graph attachment downloader uses the Graph host and rejects redirects
+ok 418 - Graph attachment downloader uses the Graph host and rejects redirects
+  ---
+  duration_ms: 0.566565
+  type: 'test'
+  ...
+# Subtest: Gmail and Graph message fetchers accept only their fixed provider hosts
+ok 419 - Gmail and Graph message fetchers accept only their fixed provider hosts
+  ---
+  duration_ms: 1.533034
+  type: 'test'
+  ...
+# Subtest: email message registration creates durable attachment events with message correlation metadata
+ok 420 - email message registration creates durable attachment events with message correlation metadata
+  ---
+  duration_ms: 0.648542
+  type: 'test'
+  ...
+# Subtest: credential resolver refuses a secret reference owned by another tenant
+ok 421 - credential resolver refuses a secret reference owned by another tenant
+  ---
+  duration_ms: 0.956554
+  type: 'test'
+  ...
+# Subtest: Google Pub/Sub OIDC verifier validates signed token claims and audience
+ok 422 - Google Pub/Sub OIDC verifier validates signed token claims and audience
+  ---
+  duration_ms: 340.127151
+  type: 'test'
+  ...
+# Subtest: Graph webhook answers subscription validation and queues only verified message notifications
+ok 423 - Graph webhook answers subscription validation and queues only verified message notifications
+  ---
+  duration_ms: 1.261552
+  type: 'test'
+  ...
+# Subtest: manual upload authenticates before consuming a large request body
+ok 424 - manual upload authenticates before consuming a large request body
+  ---
+  duration_ms: 0.341592
+  type: 'test'
+  ...
+# Subtest: Gmail Pub/Sub webhook authenticates and queues a history sync without fetching mailbox data
+ok 425 - Gmail Pub/Sub webhook authenticates and queues a history sync without fetching mailbox data
+  ---
+  duration_ms: 0.499285
+  type: 'test'
+  ...
+# Subtest: email sync worker registers Gmail history messages before advancing the encrypted cursor
+ok 426 - email sync worker registers Gmail history messages before advancing the encrypted cursor
+  ---
+  duration_ms: 3.790757
+  type: 'test'
+  ...
+# Subtest: large Gmail history backfills checkpoint progress and yield instead of holding one lease indefinitely
+ok 427 - large Gmail history backfills checkpoint progress and yield instead of holding one lease indefinitely
+  ---
+  duration_ms: 2.854236
+  type: 'test'
+  ...
+# Subtest: manual upload admission control caps aggregate in-flight bytes before buffering
+ok 428 - manual upload admission control caps aggregate in-flight bytes before buffering
+  ---
+  duration_ms: 0.577672
+  type: 'test'
+  ...
+# Subtest: reconciliation run uses exact strong identifiers and persists proposals without linking documents
+ok 429 - reconciliation run uses exact strong identifiers and persists proposals without linking documents
+  ---
+  duration_ms: 17.114153
+  type: 'test'
+  ...
+# Subtest: reconciliation acceptance requires the separate accept permission and delegates to atomic RPC
+ok 430 - reconciliation acceptance requires the separate accept permission and delegates to atomic RPC
+  ---
+  duration_ms: 1.434042
+  type: 'test'
+  ...
+# Subtest: reconciliation run is denied without reconciliation permission
+ok 431 - reconciliation run is denied without reconciliation permission
+  ---
+  duration_ms: 0.44458
+  type: 'test'
+  ...
+# Subtest: already-linked cargo manifests remain available to match other B/Ls in the same manifest
+ok 432 - already-linked cargo manifests remain available to match other B/Ls in the same manifest
+  ---
+  duration_ms: 1.045266
+  type: 'test'
+  ...
+# Subtest: reconciliation never falls back to an older successful run when the newest attempt failed
+ok 433 - reconciliation never falls back to an older successful run when the newest attempt failed
+  ---
+  duration_ms: 0.807993
+  type: 'test'
+  ...
+# Subtest: stale reconciliation source snapshots return a conflict and do not report success
+ok 434 - stale reconciliation source snapshots return a conflict and do not report success
+  ---
+  duration_ms: 0.820085
+  type: 'test'
+  ...
+# Subtest: Render Blueprint separates the public API from the always-on worker
+ok 435 - Render Blueprint separates the public API from the always-on worker
+  ---
+  duration_ms: 0.979321
+  type: 'test'
+  ...
+# Subtest: Render Blueprint never commits secret values or uses sync false inside env groups
+ok 436 - Render Blueprint never commits secret values or uses sync false inside env groups
+  ---
+  duration_ms: 0.57148
+  type: 'test'
+  ...
+# Subtest: review API rejects requests without a bearer token
+ok 437 - review API rejects requests without a bearer token
+  ---
+  duration_ms: 2.248737
+  type: 'test'
+  ...
+# Subtest: review API returns only active tenant memberships for the authenticated user
+ok 438 - review API returns only active tenant memberships for the authenticated user
+  ---
+  duration_ms: 0.599846
+  type: 'test'
+  ...
+# Subtest: review permissions endpoint returns only the authenticated tenant member permissions
+ok 439 - review permissions endpoint returns only the authenticated tenant member permissions
+  ---
+  duration_ms: 1.048012
+  type: 'test'
+  ...
+# Subtest: review queue requires shipment read permission and returns deterministic paginated tenant-scoped results
+ok 440 - review queue requires shipment read permission and returns deterministic paginated tenant-scoped results
+  ---
+  duration_ms: 1.599007
+  type: 'test'
+  ...
+# Subtest: review queue rejects invalid page, page size and state filters before querying shipments
+ok 441 - review queue rejects invalid page, page size and state filters before querying shipments
+  ---
+  duration_ms: 1.059551
+  type: 'test'
+  ...
+# Subtest: review queue pages through records beyond the first 50 and applies literal reference search
+ok 442 - review queue pages through records beyond the first 50 and applies literal reference search
+  ---
+  duration_ms: 8.553433
+  type: 'test'
+  ...
+# Subtest: review field decision uses authenticated actor and calls the atomic database RPC
+ok 443 - review field decision uses authenticated actor and calls the atomic database RPC
+  ---
+  duration_ms: 4.014901
+  type: 'test'
+  ...
+# Subtest: review API rejects malformed field decisions before privileged RPC execution
+ok 444 - review API rejects malformed field decisions before privileged RPC execution
+  ---
+  duration_ms: 3.649283
+  type: 'test'
+  ...
+# Subtest: review workspace UI keeps access and refresh tokens in memory only
+ok 445 - review workspace UI keeps access and refresh tokens in memory only
+  ---
+  duration_ms: 15.512357
+  type: 'test'
+  ...
+# Subtest: review conflict resolution passes only the selected candidate and expected revision to the database guard
+ok 446 - review conflict resolution passes only the selected candidate and expected revision to the database guard
+  ---
+  duration_ms: 1.883203
+  type: 'test'
+  ...
+# Subtest: review blocker override requires a reason and calls the permission-checked RPC
+ok 447 - review blocker override requires a reason and calls the permission-checked RPC
+  ---
+  duration_ms: 1.314203
+  type: 'test'
+  ...
+# Subtest: approval endpoint delegates final readiness and blocker checks to the atomic database function
+ok 448 - approval endpoint delegates final readiness and blocker checks to the atomic database function
+  ---
+  duration_ms: 1.571957
+  type: 'test'
+  ...
+# Subtest: review API enforces a strict JSON request size limit
+ok 449 - review API enforces a strict JSON request size limit
+  ---
+  duration_ms: 0.467319
+  type: 'test'
+  ...
+# Subtest: shipment review assembles original document, signed preview, extracted field evidence and current-revision validation only
+ok 450 - shipment review assembles original document, signed preview, extracted field evidence and current-revision validation only
+  ---
+  duration_ms: 1.998626
+  type: 'test'
+  ...
+# Subtest: review workspace refuses to sign a document object whose tenant/document/version/hash path does not match metadata
+ok 451 - review workspace refuses to sign a document object whose tenant/document/version/hash path does not match metadata
+  ---
+  duration_ms: 1.027507
+  type: 'test'
+  ...
+# Subtest: validation endpoint checks permission, loads published profile and persists current revision result atomically
+ok 452 - validation endpoint checks permission, loads published profile and persists current revision result atomically
+  ---
+  duration_ms: 7.99657
+  type: 'test'
+  ...
+# Subtest: validation profile endpoint requires tenant profile management permission
+ok 453 - validation profile endpoint requires tenant profile management permission
+  ---
+  duration_ms: 0.605909
+  type: 'test'
+  ...
+# Subtest: validation profile save is delegated to the privileged permission-checked RPC
+ok 454 - validation profile save is delegated to the privileged permission-checked RPC
+  ---
+  duration_ms: 1.396231
+  type: 'test'
+  ...
+# Subtest: DOCX analysis extracts paragraph text without exposing content samples
+ok 455 - DOCX analysis extracts paragraph text without exposing content samples
+  ---
+  duration_ms: 15.590872
+  type: 'test'
+  ...
+# Subtest: XLSX analysis reads first-row headers and structural column types
+ok 456 - XLSX analysis reads first-row headers and structural column types
+  ---
+  duration_ms: 4.268359
+  type: 'test'
+  ...
+# Subtest: archive parser rejects path traversal and corrupt archive payloads
+ok 457 - archive parser rejects path traversal and corrupt archive payloads
+  ---
+  duration_ms: 0.953822
+  type: 'test'
+  ...
+# Subtest: office parser rejects external relationships and embedded active content
+ok 458 - office parser rejects external relationships and embedded active content
+  ---
+  duration_ms: 2.356506
+  type: 'test'
+  ...
+# Subtest: XLSX formula cells are counted but cached values are not treated as source data
+ok 459 - XLSX formula cells are counted but cached values are not treated as source data
+  ---
+  duration_ms: 2.193888
+  type: 'test'
+  ...
+# Subtest: Office XML parts must be well formed before text is inspected
+ok 460 - Office XML parts must be well formed before text is inspected
+  ---
+  duration_ms: 1.563147
+  type: 'test'
+  ...
+# Subtest: multi-sheet workbooks withhold mapping suggestions pending human sheet selection
+ok 461 - multi-sheet workbooks withhold mapping suggestions pending human sheet selection
+  ---
+  duration_ms: 1.732901
+  type: 'test'
+  ...
+# Subtest: exact shared B/L identifier groups documents and preserves evidence
+ok 462 - exact shared B/L identifier groups documents and preserves evidence
+  ---
+  duration_ms: 12.087577
+  type: 'test'
+  ...
+# Subtest: manifest nested B/L entries link an individual B/L without mixing container identifiers
+ok 463 - manifest nested B/L entries link an individual B/L without mixing container identifiers
+  ---
+  duration_ms: 1.115275
+  type: 'test'
+  ...
+# Subtest: cross-document differences are reported only inside an exact-identifier shipment group
+ok 464 - cross-document differences are reported only inside an exact-identifier shipment group
+  ---
+  duration_ms: 0.906486
+  type: 'test'
+  ...
+# Subtest: different tenants can never be linked even when identifiers are identical
+ok 465 - different tenants can never be linked even when identifiers are identical
+  ---
+  duration_ms: 0.25751
+  type: 'test'
+  ...
+# Subtest: shared parties and vessel are weak suggestions, never automatic shipment matches
+ok 466 - shared parties and vessel are weak suggestions, never automatic shipment matches
+  ---
+  duration_ms: 0.356154
+  type: 'test'
+  ...
+# Subtest: documents without shared identifiers are not compared for cross-document conflicts
+ok 467 - documents without shared identifiers are not compared for cross-document conflicts
+  ---
+  duration_ms: 0.161633
+  type: 'test'
+  ...
+# Subtest: invalid duplicate document IDs are rejected
+ok 468 - invalid duplicate document IDs are rejected
+  ---
+  duration_ms: 0.676884
+  type: 'test'
+  ...
+# Subtest: alternative extracted candidates are excluded from automatic identifier matching
+ok 469 - alternative extracted candidates are excluded from automatic identifier matching
+  ---
+  duration_ms: 0.259591
+  type: 'test'
+  ...
+# Subtest: tenant identity is mandatory for reconciliation
+ok 470 - tenant identity is mandatory for reconciliation
+  ---
+  duration_ms: 0.32374
+  type: 'test'
+  ...
+# Subtest: unit-aware gross weights and numeric package counts compare without false conflicts
+ok 471 - unit-aware gross weights and numeric package counts compare without false conflicts
+  ---
+  duration_ms: 1.861395
+  type: 'test'
+  ...
+# Subtest: one multi-B/L manifest can support multiple shipment groups without bridging them
+ok 472 - one multi-B/L manifest can support multiple shipment groups without bridging them
+  ---
+  duration_ms: 0.435841
+  type: 'test'
+  ...
+# Subtest: one Master B/L can be parent of multiple distinct House B/L shipments without merging them
+ok 473 - one Master B/L can be parent of multiple distinct House B/L shipments without merging them
+  ---
+  duration_ms: 0.274923
+  type: 'test'
+  ...
+# Subtest: required fields block missing values and report only configured fields
+ok 474 - required fields block missing values and report only configured fields
+  ---
+  duration_ms: 2.209403
+  type: 'test'
+  ...
+# Subtest: valid positive package count and unit-aware weight pass
+ok 475 - valid positive package count and unit-aware weight pass
+  ---
+  duration_ms: 3.130237
+  type: 'test'
+  ...
+# Subtest: rejects invalid date, negative weight and non-integer package count
+ok 476 - rejects invalid date, negative weight and non-integer package count
+  ---
+  duration_ms: 0.397399
+  type: 'test'
+  ...
+# Subtest: open blocker conflicts block; warning conflicts require review
+ok 477 - open blocker conflicts block; warning conflicts require review
+  ---
+  duration_ms: 0.341431
+  type: 'test'
+  ...
+# Subtest: no source documents always blocks approval readiness
+ok 478 - no source documents always blocks approval readiness
+  ---
+  duration_ms: 0.230172
+  type: 'test'
+  ...
+# Subtest: rejects unsafe rule patterns and excessive rule counts
+ok 479 - rejects unsafe rule patterns and excessive rule counts
+  ---
+  duration_ms: 0.883957
+  type: 'test'
+  ...
+# Subtest: versioned validation profiles can enforce strict bill-of-lading identifiers
+ok 480 - versioned validation profiles can enforce strict bill-of-lading identifiers
+  ---
+  duration_ms: 0.358658
+  type: 'test'
+  ...
+# Subtest: platform tenant creation is denied unless the authenticated user is allowlisted
+ok 481 - platform tenant creation is denied unless the authenticated user is allowlisted
+  ---
+  duration_ms: 2.259995
+  type: 'test'
+  ...
+# Subtest: platform creates the first company administrator directly with no invitation RPC
+ok 482 - platform creates the first company administrator directly with no invitation RPC
+  ---
+  duration_ms: 4.080159
+  type: 'test'
+  ...
+# Subtest: company administrator creates a direct active employee with operational access by default
+ok 483 - company administrator creates a direct active employee with operational access by default
+  ---
+  duration_ms: 2.018675
+  type: 'test'
+  ...
+# Subtest: company administrator may appoint an additional company administrator
+ok 484 - company administrator may appoint an additional company administrator
+  ---
+  duration_ms: 1.524204
+  type: 'test'
+  ...
+# Subtest: existing email accounts are rejected instead of silently linking shared identities
+ok 485 - existing email accounts are rejected instead of silently linking shared identities
+  ---
+  duration_ms: 1.67286
+  type: 'test'
+  ...
+# Subtest: legacy invitation and invite-acceptance routes are no longer available
+ok 486 - legacy invitation and invite-acceptance routes are no longer available
+  ---
+  duration_ms: 0.742941
+  type: 'test'
+  ...
+# Subtest: deactivation revokes sessions, bans the Auth user and completes the audit action
+ok 487 - deactivation revokes sessions, bans the Auth user and completes the audit action
+  ---
+  duration_ms: 3.766067
+  type: 'test'
+  ...
+# Subtest: reactivation unbans Auth account before restoring active membership
+ok 488 - reactivation unbans Auth account before restoring active membership
+  ---
+  duration_ms: 1.437864
+  type: 'test'
+  ...
+# Subtest: administrator password reset uses Auth Admin API and never sends password to SQL or response
+ok 489 - administrator password reset uses Auth Admin API and never sends password to SQL or response
+  ---
+  duration_ms: 2.724965
+  type: 'test'
+  ...
+# Subtest: last active company administrator cannot be deactivated
+ok 490 - last active company administrator cannot be deactivated
+  ---
+  duration_ms: 1.464142
+  type: 'test'
+  ...
+# Subtest: tenant member list is permission-gated and returns role, email and last sign-in only
+ok 491 - tenant member list is permission-gated and returns role, email and last sign-in only
+  ---
+  duration_ms: 4.484918
+  type: 'test'
+  ...
+# Subtest: platform tenant lifecycle remains allowlisted and audited
+ok 492 - platform tenant lifecycle remains allowlisted and audited
+  ---
+  duration_ms: 1.003097
+  type: 'test'
+  ...
+# Subtest: deactivation keeps company access revoked and records failure when Auth ban fails
+ok 493 - deactivation keeps company access revoked and records failure when Auth ban fails
+  ---
+  duration_ms: 1.073662
+  type: 'test'
+  ...
+# Subtest: reactivation leaves membership deactivated when Auth unban fails
+ok 494 - reactivation leaves membership deactivated when Auth unban fails
+  ---
+  duration_ms: 1.351795
+  type: 'test'
+  ...
+# Subtest: password reset failure is audited without exposing the submitted password
+ok 495 - password reset failure is audited without exposing the submitted password
+  ---
+  duration_ms: 0.992454
+  type: 'test'
+  ...
+# Subtest: employee account creation cleans up only a new unlinked Auth identity when membership creation fails
+ok 496 - employee account creation cleans up only a new unlinked Auth identity when membership creation fails
+  ---
+  duration_ms: 0.930417
+  type: 'test'
+  ...
+# Subtest: employee account creation does not delete an Auth identity once a membership reference exists
+ok 497 - employee account creation does not delete an Auth identity once a membership reference exists
+  ---
+  duration_ms: 0.937448
+  type: 'test'
+  ...
+# Subtest: company audit search requires audit.read and records the search action
+ok 498 - company audit search requires audit.read and records the search action
+  ---
+  duration_ms: 1.914547
+  type: 'test'
+  ...
+# Subtest: company audit search denies employees without audit.read
+ok 499 - company audit search denies employees without audit.read
+  ---
+  duration_ms: 0.482621
+  type: 'test'
+  ...
+# Subtest: company audit export returns base64 PDF and records export event
+ok 500 - company audit export returns base64 PDF and records export event
+  ---
+  duration_ms: 5.607723
+  type: 'test'
+  ...
+# Subtest: password reset cannot proceed when Auth account cannot first be blocked
+ok 501 - password reset cannot proceed when Auth account cannot first be blocked
+  ---
+  duration_ms: 0.9264
+  type: 'test'
+  ...
+# Subtest: password reset keeps account blocked if Auth cannot remove the temporary ban
+ok 502 - password reset keeps account blocked if Auth cannot remove the temporary ban
+  ---
+  duration_ms: 0.8596
+  type: 'test'
+  ...
+# Subtest: account-action operations view is limited to company administrators
+ok 503 - account-action operations view is limited to company administrators
+  ---
+  duration_ms: 0.748735
+  type: 'test'
+  ...
+# Subtest: account-action reconcile endpoint verifies Auth state and returns recovery outcomes
+ok 504 - account-action reconcile endpoint verifies Auth state and returns recovery outcomes
+  ---
+  duration_ms: 2.838453
+  type: 'test'
+  ...
+# Subtest: suspended tenant membership cannot authorize a protected API operation
+ok 505 - suspended tenant membership cannot authorize a protected API operation
+  ---
+  duration_ms: 2.609902
+  type: 'test'
+  ...
+# Subtest: active tenant membership proceeds to permission checks
+ok 506 - active tenant membership proceeds to permission checks
+  ---
+  duration_ms: 0.495514
+  type: 'test'
+  ...
+# Subtest: manual uploads are rejected for suspended tenants before reading file bytes
+ok 507 - manual uploads are rejected for suspended tenants before reading file bytes
+  ---
+  duration_ms: 0.262402
+  type: 'test'
+  ...
+# Subtest: XML generation verifies every XSD bundle object and pins bundle digest in output provenance
+ok 508 - XML generation verifies every XSD bundle object and pins bundle digest in output provenance
+  ---
+  duration_ms: 26.838908
+  type: 'test'
+  ...
+# Subtest: XML generation fails closed when a stored XSD dependency does not match its manifest hash
+ok 509 - XML generation fails closed when a stored XSD dependency does not match its manifest hash
+  ---
+  duration_ms: 3.166595
+  type: 'test'
+  ...
+# Subtest: XSD validator invokes xmllint with network disabled and returns a verified result
+ok 510 - XSD validator invokes xmllint with network disabled and returns a verified result
+  ---
+  duration_ms: 10.071593
+  type: 'test'
+  ...
+# Subtest: XSD validator rejects oversized input before launching subprocess
+ok 511 - XSD validator rejects oversized input before launching subprocess
+  ---
+  duration_ms: 0.592049
+  type: 'test'
+  ...
+# Subtest: XSD validation failures are converted to a bounded schema error
+ok 512 - XSD validation failures are converted to a bounded schema error
+  ---
+  duration_ms: 4.729704
+  type: 'test'
+  ...
+# Subtest: XSD upload validation compiles schema locally with network disabled
+ok 513 - XSD upload validation compiles schema locally with network disabled
+  ---
+  duration_ms: 2.082424
+  type: 'test'
+  ...
+# Subtest: XSD bundle accepts nested local includes and writes the declared root path
+ok 514 - XSD bundle accepts nested local includes and writes the declared root path
+  ---
+  duration_ms: 7.254891
+  type: 'test'
+  ...
+# Subtest: XSD bundle rejects missing imports before invoking xmllint
+ok 515 - XSD bundle rejects missing imports before invoking xmllint
+  ---
+  duration_ms: 0.40652
+  type: 'test'
+  ...
+# Subtest: XSD bundle rejects path traversal, remote imports, DTDs and duplicate paths
+ok 516 - XSD bundle rejects path traversal, remote imports, DTDs and duplicate paths
+  ---
+  duration_ms: 0.370439
+  type: 'test'
+  ...
+# Subtest: XSD bundle enforces per-file, total byte and file-count limits
+ok 517 - XSD bundle enforces per-file, total byte and file-count limits
+  ---
+  duration_ms: 0.320151
+  type: 'test'
+  ...
+# Subtest: XSD bundle enforces the aggregate 20 MiB limit
+ok 518 - XSD bundle enforces the aggregate 20 MiB limit
+  ---
+  duration_ms: 1.052651
+  type: 'test'
+  ...
+# Subtest: XSD bundle rejects xml:base rebasing even when schemaLocation looks relative
+ok 519 - XSD bundle rejects xml:base rebasing even when schemaLocation looks relative
+  ---
+  duration_ms: 0.521554
+  type: 'test'
+  ...
+1..519
+# tests 519
+# suites 0
+# pass 518
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 7706.1449

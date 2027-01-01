@@ -1,0 +1,2 @@
+DEBUG [{'name': 'New Demo Logistics Ltd', 'slug': None, 'owner_email': 'owner@new-demo.test', 'owner_password': 'Strong-Initial-Password-2026!', 'reason': 'First customer onboarding for the pre-demo acceptance test.'}] toast Company New Demo Logistics Ltd successfully. Share the initial credentials securely; the password is not shown again. formhidden  tenantstate {'created': True}
+COMPANY_ONBOARDING_BROWSER_PASS; tenant create payload once; first admin setup and onboarding workspace opened; password field cleared

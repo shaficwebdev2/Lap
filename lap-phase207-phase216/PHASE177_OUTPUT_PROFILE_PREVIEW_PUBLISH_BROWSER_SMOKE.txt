@@ -1,0 +1,10 @@
+OUTPUT_PROFILE_PREVIEW_AND_PUBLISH_BROWSER_PASS
+- Selected a company in Platform Admin → Outputs.
+- Loaded a draft XML output profile.
+- Opened the preview action and selected an approved test shipment.
+- Confirmed one preview request carried the selected `shipment_id`.
+- Opened the publish action and entered a reasoned audit explanation.
+- Confirmed one publish request carried the audit reason.
+- Refreshed the profile list and observed the Published status.
+
+Scope: mocked profile, shipment and API responses. No real profile was written to Supabase, no XML output was generated from real shipment documents, no XSD validation ran, and no ASYCUDA submission occurred.

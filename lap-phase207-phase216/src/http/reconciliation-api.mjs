@@ -1,0 +1,25 @@
+import { authenticateReviewRequest } from '../services/review-workspace.mjs';
+import { runTenantReconciliation,listTenantReconciliationProposals,acceptTenantReconciliationProposal,rejectTenantReconciliationProposal,reopenTenantReconciliationProposal } from '../services/reconciliation-workspace.mjs';
+import { readRawBody } from './raw-body.mjs';
+const UUID='[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
+const RUN=new RegExp(`^/api/v1/tenants/(${UUID})/reconciliation/run$`);
+const LIST=new RegExp(`^/api/v1/tenants/(${UUID})/reconciliation/proposals$`);
+const ACCEPT=new RegExp(`^/api/v1/tenants/(${UUID})/reconciliation/proposals/(${UUID})/accept$`);
+const REJECT=new RegExp(`^/api/v1/tenants/(${UUID})/reconciliation/proposals/(${UUID})/reject$`);
+const REOPEN=new RegExp(`^/api/v1/tenants/(${UUID})/reconciliation/proposals/(${UUID})/reopen$`);
+function response(statusCode,body){return {statusCode,body};}function drain(req){req.resume?.();}
+function errorStatus(code){if(['AUTHENTICATION_REQUIRED','AUTHENTICATION_FAILED'].includes(code))return 401;if(code.includes('PERMISSION')||code==='TENANT_ACCESS_DENIED')return 403;if(code==='RECONCILIATION_PROPOSAL_NOT_FOUND')return 404;if(['RECONCILIATION_DOCUMENT_ALREADY_LINKED','RECONCILIATION_PROPOSAL_NOT_PENDING','RECONCILIATION_PROPOSAL_ALREADY_REJECTED','RECONCILIATION_ACCEPTED_PROPOSAL_CANNOT_REOPEN','RECONCILIATION_PROPOSAL_STATE_CONFLICT','RECONCILIATION_SOURCE_SNAPSHOT_STALE'].includes(code))return 409;if(code==='REQUEST_BODY_TOO_LARGE')return 413;if(code==='INVALID_JSON_BODY')return 400;if(code.startsWith('INVALID_')||code.includes('REASON_REQUIRED')||code.includes('LIMIT_REACHED')||code==='DUPLICATE_RECONCILIATION_DOCUMENT_ID')return 400;return 503;}
+function bearer(req){return /^Bearer\s+(.+)$/i.exec(req.headers.authorization??'')?.[1]??null;}
+export async function handleReconciliationApi({request,env=process.env,userClientFactory,adminClientFactory}){
+ const path=new URL(request.url??'/','http://localhost').pathname;const token=bearer(request);if(!token){drain(request);return response(401,{error:'AUTHENTICATION_REQUIRED'});}
+ const userFactory=userClientFactory??(async(t,e)=>(await import('../infra/supabase-user.mjs')).createSupabaseUserClient(t,e));const adminFactory=adminClientFactory??(async(e)=>(await import('../infra/supabase-admin.mjs')).createSupabaseAdmin(e));
+ let userClient,user;try{userClient=await userFactory(token,env);user=await authenticateReviewRequest(userClient,token);}catch{drain(request);return response(401,{error:'AUTHENTICATION_FAILED'});}
+ try{
+  let match=RUN.exec(path);if(request.method==='POST'&&match){drain(request);const [,tenantId]=match;const admin=await adminFactory(env);return response(200,{result:await runTenantReconciliation(userClient,admin,{tenantId,userId:user.id})});}
+  match=LIST.exec(path);if(request.method==='GET'&&match){const [,tenantId]=match;return response(200,{proposals:await listTenantReconciliationProposals(userClient,{tenantId,userId:user.id})});}
+  match=ACCEPT.exec(path);if(request.method==='POST'&&match){drain(request);const [,tenantId,proposalId]=match;const admin=await adminFactory(env);return response(200,{result:await acceptTenantReconciliationProposal(userClient,admin,{tenantId,proposalId,userId:user.id})});}
+  match=REJECT.exec(path);if(request.method==='POST'&&match){if(request.headers['content-type']?.split(';')[0]?.trim().toLowerCase()!=='application/json'){drain(request);return response(415,{error:'JSON_CONTENT_TYPE_REQUIRED'});}const raw=await readRawBody(request,8192);let body;try{body=JSON.parse(raw.toString('utf8'));}catch{return response(400,{error:'INVALID_JSON_BODY'});}if(!body||typeof body.reason!=='string'||body.reason.trim().length<10||body.reason.trim().length>1000)return response(400,{error:'RECONCILIATION_REJECTION_REASON_REQUIRED'});const [,tenantId,proposalId]=match;const admin=await adminFactory(env);return response(200,{result:await rejectTenantReconciliationProposal(userClient,admin,{tenantId,proposalId,userId:user.id,reason:body.reason})});}
+  match=REOPEN.exec(path);if(request.method==='POST'&&match){if(request.headers['content-type']?.split(';')[0]?.trim().toLowerCase()!=='application/json'){drain(request);return response(415,{error:'JSON_CONTENT_TYPE_REQUIRED'});}const raw=await readRawBody(request,8192);let body;try{body=JSON.parse(raw.toString('utf8'));}catch{return response(400,{error:'INVALID_JSON_BODY'});}if(!body||typeof body.reason!=='string'||body.reason.trim().length<10||body.reason.trim().length>1000)return response(400,{error:'RECONCILIATION_REOPEN_REASON_REQUIRED'});const [,tenantId,proposalId]=match;const admin=await adminFactory(env);return response(200,{result:await reopenTenantReconciliationProposal(userClient,admin,{tenantId,proposalId,userId:user.id,reason:body.reason})});}
+  drain(request);return response(404,{error:'NOT_FOUND'});
+ }catch(error){drain(request);const code=error.code??error.message?.split(':')[0]??'RECONCILIATION_FAILED';return response(errorStatus(code),{error:code});}
+}

@@ -1,0 +1,9 @@
+CONFLICT_RESOLUTION_AND_SUPERVISOR_OVERRIDE_BROWSER_PASS
+- Opened a shipment containing a cross-document gross-weight conflict and an unresolved validation blocker.
+- Selected the invoice value and supplied a reason for conflict resolution.
+- Confirmed the request included `expected_revision: 1` and advanced the displayed revision to 2.
+- Entered a supervisor override reason and invoked the blocker override action.
+- Confirmed one override request carried the reason and the blocker rendered resolved.
+- No uncaught page-level JavaScript errors.
+
+Scope: mocked API responses; no live revision concurrency, database audit persistence or server-side supervisor authorization was exercised.

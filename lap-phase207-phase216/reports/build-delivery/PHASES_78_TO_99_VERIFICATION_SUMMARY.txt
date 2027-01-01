@@ -1,0 +1,4 @@
+npm run check: PASS
+Full npm test: 529 total; 528 passed; 0 failed; 1 skipped.
+Skipped: Certificate of Origin benchmark PDF is not present.
+SQL migration execution: NOT RUN; migration is source-only.

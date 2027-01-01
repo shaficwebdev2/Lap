@@ -1,0 +1,11 @@
+PROSPECT_TO_DEMO_WORKFLOW_BROWSER_PASS
+- Prospect CRM Manage action opened the selected prospect.
+- Consent dialog captured grantor, role, purpose, exact consent wording and evidence reference.
+- Active consent response enabled Create demo workspace; without active consent the control remains disabled.
+- Demo workspace was created with the requested expiry and demo-v1 processing profile.
+- Demo Centre was activated before the demo workspace panel was displayed.
+- Reverse Demo Centre → Prospect CRM navigation opened the prospect detail panel on its visible parent page.
+- Two expected mocked POST requests were observed: consent and demo-workspace creation.
+- No uncaught page-level JavaScript errors were observed.
+
+Scope: mocked Supabase authentication and mocked API responses. This verifies frontend transitions and request construction only, not live server/database behavior or demo processing readiness.

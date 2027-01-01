@@ -1,0 +1,17 @@
+import { execFileSync } from 'node:child_process';
+import { extractDeliveryOrderFields } from '../src/document-processing/delivery-order-extractor.mjs';
+import { classifyDocument } from '../src/document-processing/classifier.mjs';
+const root = process.env.LOGISTICS_DATASET_DIR;
+if (!root) throw new Error('LOGISTICS_DATASET_DIR_REQUIRED');
+const rel = '07_delivery_orders/delivery_order_template_dripcapital.pdf';
+const path = `${root}/${rel}`;
+const plain = execFileSync('pdftotext', ['-layout', '-enc', 'UTF-8', path, '-'], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+const pages = [{ pageNumber: 1, text: plain, confidence: null }];
+const classification = classifyDocument(plain);
+const result = extractDeliveryOrderFields({ pages, ocrEngine: 'poppler_pdftotext' });
+const fields = Object.fromEntries(result.fields.map(field => [field.field_name, field]));
+const missing = Object.entries(fields).filter(([, field]) => field.field_state === 'missing').map(([name]) => name);
+const report = { file: rel, classification: classification.type, fieldsDetected: result.fields.length, fieldsWithValues: result.fields.length - missing.length, missingFields: missing, evidenceCount: result.evidence.length, humanReviewRequired: result.requiresHumanReview, benchmarkScope: 'blank_template_layout_smoke_test_only_not_accuracy_evidence' };
+console.log(JSON.stringify(report, null, 2));
+if (classification.type !== 'delivery_order') throw new Error('DELIVERY_ORDER_CLASSIFICATION_FAILED');
+if (result.fields.length < 15 || result.evidence.length !== 0 || !result.requiresHumanReview) throw new Error('BLANK_TEMPLATE_MUST_NOT_CREATE_FIELD_VALUES');

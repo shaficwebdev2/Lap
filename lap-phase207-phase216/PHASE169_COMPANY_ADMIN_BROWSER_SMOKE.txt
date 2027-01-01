@@ -1,0 +1,24 @@
+COMPANY PAGE CLASS page active TABLE COMPANY	COUNTRY / CURRENCY	STATUS	USERS	ONBOARDING	ACTIONS
+Demo Logistics Ltd
+demo-logistics	UG / UGX	Active	1 active
+0 suspended	0/6 complete	
+Configure
+Suspend
+PROFILE Legal company name
+Country code
+Base currency
+Timezone
+Language
+Weight unit
+kg
+lb
+tonne
+Volume unit
+
+TAB_OK onboarding CUSTOMER ACTIVATION | 0 of 6 onboarding stages completed |  | Complete the stages in order. The database e
+TAB_OK members Company account overview | Active accounts | 1 | Suspended | 0 | Deactivated | 0 |  | These are live tenant membersh
+TAB_OK formats Published and draft profiles | ＋ New sample collection | No output profiles configured yet. | Format sampl
+TAB_OK validation Platform-managed validation configuration |  | These versioned rules are configured centrally. Confirm e
+TAB_OK profile Legal company name | Country code | Base currency | Timezone | Language | Weight unit | kg | lb | tonne | Volume unit | 
+ONBOARDING_EDITOR_OK
+COMPANY_ADMIN_WORKSPACE_BROWSER_PASS

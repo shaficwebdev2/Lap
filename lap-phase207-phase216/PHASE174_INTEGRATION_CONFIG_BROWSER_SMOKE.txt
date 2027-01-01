@@ -1,0 +1,11 @@
+PLATFORM_INTEGRATION_BROWSER_PASS
+- Selected the target company in Platform Admin → Integrations.
+- Switched the provider selector to WhatsApp Business and displayed the correct credential fields.
+- Saved a mocked WhatsApp connection exactly once with phone number ID, WABA ID and access token payload.
+- Confirmed the access-token input was cleared after save and the token did not appear in the integration summary.
+- Confirmed the active connection made the outbound notification route editor available.
+- Saved a notification route using the active integration and the requested recipient/template.
+- Saved a reminder policy with a 48-hour interval and a maximum of two reminders.
+- No uncaught page-level JavaScript errors.
+
+Scope: mocked platform authentication and API responses. No real Meta credentials were used, no provider connectivity or webhook delivery was tested, and no live notifications were sent.
