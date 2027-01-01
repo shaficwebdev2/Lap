@@ -241,9 +241,9 @@ begin
  return public.platform_convert_demo_prospect(p_actor_user_id,p_demo_workspace_id,v_owner_user_id,p_tenant_name,p_tenant_slug,p_conversion_reason,false,false);
 end;
 $function$;
-revoke all on function public.platform_convert_demo_prospect(uuid,uuid,uuid,text,text,boolean,boolean) from public,anon,authenticated;
+revoke all on function public.platform_convert_demo_prospect(uuid,uuid,uuid,text,text,text,boolean,boolean) from public,anon,authenticated;
 revoke all on function public.platform_convert_demo_prospect_by_email(uuid,uuid,text,text,text,text) from public,anon,authenticated;
-grant execute on function public.platform_convert_demo_prospect(uuid,uuid,uuid,text,text,boolean,boolean) to service_role;
+grant execute on function public.platform_convert_demo_prospect(uuid,uuid,uuid,text,text,text,boolean,boolean) to service_role;
 grant execute on function public.platform_convert_demo_prospect_by_email(uuid,uuid,text,text,text,text) to service_role;
 
 create or replace function public.platform_set_demo_legal_hold(p_actor_user_id uuid,p_demo_workspace_id uuid,p_enabled boolean,p_reason text)
