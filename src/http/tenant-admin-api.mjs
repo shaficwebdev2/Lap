@@ -194,6 +194,7 @@ export async function handleTenantAdminApi({ request, env = process.env, userCli
       }
       const tenants = (tenantResult.data ?? []).map(tenant => ({
         id: tenant.id, name: tenant.name, slug: tenant.slug, status: tenant.status,
+        preferred_intake_method: tenant.preferred_intake_method ?? 'manual',
         created_at: tenant.created_at, updated_at: tenant.updated_at,
         profile: profiles.get(tenant.id) ?? null, onboarding: steps.get(tenant.id) ?? [],
         memberships: counts.get(tenant.id) ?? { active: 0, suspended: 0, revoked: 0 },
