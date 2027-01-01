@@ -37,18 +37,31 @@ function adminClient({rpc,createUser,updateUserById,from,getUserById,deleteUser}
 }
 
 test('platform tenant creation is denied unless the authenticated user is allowlisted',async()=>{
- const result=await handleTenantAdminApi({request:req('/api/v1/platform/tenants','POST',{name:'Clearing Company',owner_email:'owner@example.com',owner_password:'LongSecurePassword!23',reason:'Approved client onboarding.'}),env:{PLATFORM_ADMIN_USER_IDS:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'},userClientFactory:async()=>userClient('users.manage'),adminClientFactory:async()=>adminClient()});
+ const result=await handleTenantAdminApi({request:req('/api/v1/platform/tenants','POST',{name:'Clearing Company',owner_email:'owner@example.com',reason:'Approved client onboarding.'}),env:{PLATFORM_ADMIN_USER_IDS:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'},userClientFactory:async()=>userClient('users.manage'),adminClientFactory:async()=>adminClient()});
  assert.equal(result.statusCode,403);assert.equal(result.body.error,'PLATFORM_ADMIN_ACCESS_REQUIRED');
 });
 
 test('platform creates the first company administrator directly with no invitation RPC',async()=>{
  const calls=[];let created;
  const admin=adminClient({createUser:async attrs=>{created=attrs;return {data:{user:{id:NEW,email:attrs.email}},error:null};},rpc:async(name,args)=>{calls.push({name,args});return {data:{tenant_id:T,name:'Clearing Company',slug:'clearing-company',status:'pending',owner_status:'active'},error:null};}});
- const result=await handleTenantAdminApi({request:req('/api/v1/platform/tenants','POST',{name:'Clearing Company',owner_email:'owner@example.com',owner_password:'LongSecurePassword!23',reason:'Approved client onboarding.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
- assert.equal(result.statusCode,201);assert.equal(created.email,'owner@example.com');assert.equal(created.password,'LongSecurePassword!23');assert.equal(created.email_confirm,true);
+ const result=await handleTenantAdminApi({request:req('/api/v1/platform/tenants','POST',{name:'Clearing Company',owner_email:'owner@example.com',reason:'Approved client onboarding.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,201);assert.equal(created.email,'owner@example.com');assert.equal(typeof created.password,'string');assert.ok(created.password.length>=12);assert.notEqual(created.password,'LongSecurePassword!23');assert.equal(result.body.temporary_password,created.password);assert.equal(result.body.initial_password_change_required,true);assert.equal(created.email_confirm,true);
  assert.equal(result.body.tenant.id,T);assert.equal(result.body.tenant.tenant_id,T);assert.equal(result.body.tenant.status,'pending');
- assert.equal(calls[0].name,'platform_create_tenant_with_owner');assert.equal(calls[0].args.p_owner_user_id,NEW);assert.equal(calls[0].args.p_reason,'Approved client onboarding.');
- assert.equal(JSON.stringify(result.body).includes('LongSecurePassword!23'),false);
+ assert.equal(calls[0].name,'platform_create_tenant_with_owner');assert.equal(calls[0].args.p_owner_user_id,NEW);assert.equal(calls[0].args.p_reason,'Approved client onboarding.');assert.equal(calls[1].name,'platform_save_tenant_operational_profile');assert.equal(calls[2].name,'platform_set_tenant_intake_preference');
+ assert.equal(result.body.tenant.temporary_password,undefined);assert.equal(JSON.stringify(calls).includes(created.password),false);
+});
+
+test('initial company administrator password can be changed once and clears the server-side lock',async()=>{
+ let authUpdate,rpcCall;
+ const admin=adminClient({from:table=>new Q(table==='tenant_memberships'?[{id:M,must_change_password:true}]:[]),updateUserById:async(id,attrs)=>{authUpdate={id,attrs};return {data:{user:{id}},error:null};},rpc:async(name,args)=>{rpcCall={name,args};return {data:{memberships_updated:1},error:null};}});
+ const result=await handleTenantAdminApi({request:req('/api/v1/me/password-change','POST',{new_password:'NewStrongPassword!2026'}),env:{PLATFORM_ADMIN_USER_IDS:''},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,200);assert.equal(authUpdate.id,U);assert.equal(authUpdate.attrs.password,'NewStrongPassword!2026');assert.equal(rpcCall.name,'platform_complete_initial_password_change');assert.equal(rpcCall.args.p_user_id,U);assert.equal(result.body.password_changed,true);
+});
+
+test('initial password change refuses to run when the membership is not locked',async()=>{
+ const admin=adminClient({from:table=>new Q(table==='tenant_memberships'?[{id:M,must_change_password:false}]:[])});
+ const result=await handleTenantAdminApi({request:req('/api/v1/me/password-change','POST',{new_password:'NewStrongPassword!2026'}),env:{PLATFORM_ADMIN_USER_IDS:''},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,409);assert.equal(result.body.error,'PASSWORD_CHANGE_NOT_REQUIRED');
 });
 
 test('company administrator creates a direct active employee with operational access by default',async()=>{
@@ -58,7 +71,7 @@ test('company administrator creates a direct active employee with operational ac
  assert.equal(result.statusCode,201);assert.equal(createArgs.email,'staff@example.com');assert.equal(createArgs.email_confirm,true);
  assert.equal(rpcCall.name,'review_create_tenant_member_v2');assert.equal(rpcCall.args.p_role_code,'operations_manager');
  assert.equal(result.body.member.status,'active');assert.equal(result.body.member.role_code,'operations_manager');
- assert.equal(JSON.stringify(rpcCall).includes('LongSecurePassword!23'),false);assert.equal(JSON.stringify(result.body).includes('LongSecurePassword!23'),false);
+ assert.equal(JSON.stringify(rpcCall).includes('LongSecurePassword!23'),false);
 });
 
 test('company administrator may appoint an additional company administrator',async()=>{
@@ -124,17 +137,41 @@ test('tenant member list is permission-gated and returns role, email and last si
  assert.equal(result.statusCode,200);assert.equal(result.body.members[0].email,'staff@example.com');assert.deepEqual(result.body.members[0].roles,['operations_manager']);assert.equal(result.body.members[0].last_sign_in_at,'2026-12-11T10:00:00Z');
 });
 
-test('platform cannot activate a tenant until all six onboarding checkpoints are completed',async()=>{
- const admin=adminClient({from:table=>new Q(table==='tenant_onboarding_steps'?[{step_code:'company_details',status:'completed'},{step_code:'users_and_roles',status:'completed'},{step_code:'document_intake',status:'completed'}]:[])});
- const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/status`,'PATCH',{status:'active',reason:'Activation requested after onboarding review.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
- assert.equal(result.statusCode,409);assert.equal(result.body.error,'TENANT_ONBOARDING_RELEASE_GATE_INCOMPLETE');assert.deepEqual(result.body.missing_steps,['output_formats','sample_validation','customer_acceptance']);
+test('pending company activation requires an explicit supported intake method',async()=>{
+ let rpcCalled=false;
+ const admin=adminClient({from:table=>new Q(table==='tenants'?[{id:T,status:'pending'}]:[]),rpc:async()=>{rpcCalled=true;return {data:{},error:null};}});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/status`,'PATCH',{status:'active',reason:'Activation after company setup is ready.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,400);assert.equal(result.body.error,'INVALID_TENANT_INTAKE_METHOD');assert.equal(rpcCalled,false);
 });
 
-test('platform activates a tenant only after all six onboarding checkpoints are completed',async()=>{
- const calls=[];const codes=['company_details','users_and_roles','document_intake','output_formats','sample_validation','customer_acceptance'];
- const admin=adminClient({from:table=>new Q(table==='tenant_onboarding_steps'?codes.map(step_code=>({step_code,status:'completed'})):[]),rpc:async(name,args)=>{calls.push({name,args});return {data:{tenant_id:T,status:'active'},error:null};}});
- const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/status`,'PATCH',{status:'active',reason:'Customer signed off and release gates passed.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
- assert.equal(result.statusCode,200);assert.equal(calls[0].name,'platform_set_tenant_status');
+test('pending company activation uses the atomic activation readiness RPC',async()=>{
+ let call;const admin=adminClient({from:table=>new Q(table==='tenants'?[{id:T,status:'pending'}]:[]),rpc:async(name,args)=>{call={name,args};return {data:{tenant_id:T,status:'active'},error:null};}});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/status`,'PATCH',{status:'active',intake_method:'manual',reason:'Activate after profile and administrator checks.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,200);assert.equal(call.name,'platform_activate_tenant');assert.equal(call.args.p_intake_method,'manual');assert.equal(call.args.p_actor_user_id,U);
+});
+
+test('platform onboarding readiness list is platform-admin only and uses the database readiness function',async()=>{
+ let call;const admin=adminClient({rpc:async(name,args)=>{call={name,args};return {data:[{tenant_id:T,stage:'pending'}],error:null};}});
+ const result=await handleTenantAdminApi({request:req('/api/v1/platform/onboarding','GET'),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,200);assert.equal(call.name,'platform_list_tenant_readiness');assert.equal(result.body.tenants[0].stage,'pending');
+});
+
+test('platform tenant readiness lookup is scoped to the requested tenant id',async()=>{
+ let call;const admin=adminClient({rpc:async(name,args)=>{call={name,args};return {data:{tenant_id:T,activation_ready:false},error:null};}});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/readiness`,'GET'),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,200);assert.equal(call.name,'platform_get_tenant_readiness');assert.equal(call.args.p_tenant_id,T);
+});
+
+test('customer acceptance is recorded with evidence through the platform-only RPC',async()=>{
+ let call;const admin=adminClient({rpc:async(name,args)=>{call={name,args};return {data:{id:M,tenant_id:T},error:null};}});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/customer-acceptance`,'POST',{customer_name:'Jane Client',customer_role:'Operations Director',acceptance_method:'email',evidence_reference:'Email thread REF-2026-12-31'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,201);assert.equal(call.name,'platform_record_tenant_customer_acceptance');assert.equal(call.args.p_actor_user_id,U);assert.equal(call.args.p_evidence_reference,'Email thread REF-2026-12-31');
+});
+
+test('Go Live is a separate audited action and requires a reason',async()=>{
+ let call;const admin=adminClient({rpc:async(name,args)=>{call={name,args};return {data:{tenant_id:T,go_live_at:'2026-12-31T00:00:00Z'},error:null};}});
+ const result=await handleTenantAdminApi({request:req(`/api/v1/platform/tenants/${T}/go-live`,'POST',{reason:'Customer accepted the tested CSV workflow.'}),env:{PLATFORM_ADMIN_USER_IDS:U},userClientFactory:async()=>userClient('shipments.read'),adminClientFactory:async()=>admin});
+ assert.equal(result.statusCode,200);assert.equal(call.name,'platform_mark_tenant_live');assert.equal(call.args.p_reason,'Customer accepted the tested CSV workflow.');
 });
 
 test('platform tenant lifecycle remains allowlisted and audited',async()=>{

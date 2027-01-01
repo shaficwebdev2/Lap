@@ -250,3 +250,76 @@ input:focus,select:focus,textarea:focus,.form-grid input:focus,.login-card input
 #start-company-onboarding{min-height:42px;box-shadow:0 5px 16px rgba(20,105,98,.14)}
 #company-create-panel{scroll-margin-top:22px}
 #company-form label small{display:block;margin-top:5px;color:#74878a;font-size:10px;line-height:1.45}
+
+/* Phase 209: readiness evidence and lifecycle dialogs. */
+.pipeline-blockers{margin:8px 0 0;padding-left:18px;color:#8a4d2d;font-size:12px;line-height:1.5}
+.pipeline-note{display:block;margin-top:7px;color:#54716e;font-size:12px}
+.onboarding-pipeline-card button:disabled{opacity:.48;cursor:not-allowed;transform:none;box-shadow:none}
+#tenant-activation-dialog label,#tenant-acceptance-dialog label{display:grid;gap:7px;margin:12px 0;color:#244b4c;font-size:13px;font-weight:650}
+#tenant-activation-dialog select,#tenant-activation-dialog textarea,#tenant-acceptance-dialog input,#tenant-acceptance-dialog select{width:100%;min-height:44px}
+#tenant-activation-dialog textarea{min-height:100px;resize:vertical}
+@media(max-width:520px){.pipeline-actions{display:grid;grid-template-columns:1fr}.pipeline-actions button{width:100%;min-height:44px}.onboarding-pipeline-card{padding:14px}.reason-dialog{width:min(94vw,560px);max-height:88dvh;overflow:auto}}
+
+/* Phase 210: guided company creation wizard. */
+.company-wizard-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+.company-wizard-progress span{padding:10px 8px;border:1px solid #dce9e5;border-radius:10px;background:#f6faf8;color:#718582;text-align:center;font-size:12px;font-weight:700}
+.company-wizard-progress span.active{border-color:#73b8aa;background:#e8f5f1;color:#146d67}
+.company-wizard-step{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.company-wizard-step h4,.company-wizard-step>p,.company-wizard-step>.notice-card{grid-column:1/-1}
+.company-wizard-step label{display:grid;gap:6px}
+.company-review-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.company-review-summary>div{padding:12px;border:1px solid #e1ece8;border-radius:10px;background:#fbfdfc;min-width:0}
+.company-review-summary dt{font-size:11px;color:#6c8280}.company-review-summary dd{margin:4px 0 0;font-weight:700;overflow-wrap:anywhere}
+@media(max-width:560px){.company-wizard-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.company-wizard-step{grid-template-columns:1fr}.company-review-summary{grid-template-columns:1fr}.company-wizard-step label{min-width:0}}
+
+/* Phase 212: visible demo upload and processing readiness. */
+.demo-readiness-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.demo-readiness-strip>div{display:grid;gap:8px;align-content:start;min-width:0;padding:12px;border:1px solid #dce9e5;border-radius:12px;background:#fbfdfc}
+.demo-readiness-strip b{font-size:12px;color:#42625e}
+.demo-readiness-panel>p{margin-top:12px}
+@media(max-width:760px){.demo-readiness-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.demo-readiness-strip{grid-template-columns:1fr}}
+
+/* Phase 212: guided prospect demo journey. */
+.demo-flow-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.demo-flow-step{display:grid;gap:6px;justify-items:center;text-align:center;min-width:0;padding:10px 5px;border:1px solid #e0eae6;border-radius:11px;background:#fafcfb}
+.demo-flow-step>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e8efec;color:#617873;font-size:12px;font-weight:800}
+.demo-flow-step b{font-size:12px;color:#3e5d58}.demo-flow-step small{font-size:10px;color:#81928e}
+.demo-flow-step.done{border-color:#a5d1c4;background:#f0f8f4}.demo-flow-step.done>span{background:#d5eee3;color:#176d58}.demo-flow-step.current{border-color:#77b9ac;background:#f0f8f6}.demo-flow-step.current>span{background:#1d746c;color:#fff}
+@media(max-width:680px){.demo-flow-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.demo-flow-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Phase 213: Android-friendly private PDF page review. */
+.demo-page-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:10px 0}
+.demo-page-toolbar button{min-height:40px;padding:8px 11px}.demo-page-toolbar span{flex:1;min-width:90px;text-align:center;font-size:12px;font-weight:700;color:#496a64}
+.demo-page-viewport{max-height:72dvh;min-height:220px;overflow:auto;display:grid;place-items:start center;padding:10px;border:1px solid #dce8e3;border-radius:12px;background:#edf2ef}
+.demo-page-viewport img{display:block;max-width:100%;height:auto;transform-origin:center top;box-shadow:0 4px 20px #173a3024}
+.field-evidence-link{display:block;width:100%;text-align:left;border:0;background:#f0f6f3;color:#3d5e57;padding:8px;border-radius:8px;cursor:pointer}
+@media(max-width:600px){.demo-page-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.demo-page-toolbar span{grid-column:1/-1;grid-row:1}.demo-page-toolbar button{min-height:44px}.demo-page-viewport{min-height:180px;max-height:62dvh}}
+
+#demo-field-correction-dialog label{display:grid;gap:7px;margin:12px 0;color:#244b4c;font-size:13px;font-weight:650}
+#demo-field-correction-dialog textarea,#demo-field-correction-dialog input{width:100%;min-height:44px}
+
+/* Phase 214: clean prospect-facing results presentation and print layout. */
+.demo-results-presentation{display:grid;gap:18px;max-width:1180px;margin:0 auto}
+.demo-results-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.demo-results-header h2{margin:4px 0}.demo-results-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.demo-results-time-grid>div{display:grid;gap:7px;padding:16px;border:1px solid #e0eae6;border-radius:12px;background:#fbfdfc}
+.demo-results-time-grid b{font-size:24px;color:#185e56}.demo-results-time-grid span{font-weight:700}.demo-results-time-grid small{color:#728680}
+.demo-estimate-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.demo-estimate-inputs label{display:grid;gap:6px}.demo-estimate-result{padding:12px;border-radius:10px;background:#edf6f2;color:#245b4f;font-weight:700}
+.demo-results-warnings{display:grid;gap:8px;padding-left:20px}.demo-results-downloads{display:grid;gap:9px}.demo-results-downloads>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px;border:1px solid #e1ebe7;border-radius:10px}
+.demo-results-next{padding:18px;border:1px solid #d7e7e1;border-radius:14px;background:#f7fbf8}
+@media(max-width:640px){.demo-results-header{display:grid}.demo-results-time-grid,.demo-estimate-inputs{grid-template-columns:1fr}.demo-results-downloads>div{display:grid}.demo-results-downloads button{width:100%;min-height:44px}}
+@media print{body *{visibility:hidden!important}#demo-workspace,#demo-workspace *{visibility:visible!important}#demo-workspace{position:absolute!important;inset:0!important;width:100%!important;overflow:visible!important}.no-print{display:none!important}.demo-results-presentation{max-width:none}.demo-results-presentation .panel{break-inside:avoid;box-shadow:none;border:1px solid #aaa}.demo-results-table{font-size:10px}.demo-results-table th,.demo-results-table td{padding:5px}.demo-results-presentation .notice-card{background:#fff;border:1px solid #888}}
+
+/* Phase 215: move demo quota and release evidence controls into platform settings. */
+.demo-settings-selector{display:grid;gap:7px;max-width:560px;margin:12px 0}.demo-settings-content{display:grid;gap:14px;margin-top:14px}
+.demo-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.demo-quota-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.demo-quota-fields label,.demo-evidence-fields label{display:grid;gap:6px;font-size:12px;color:#48645e}
+.demo-evidence-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(max-width:640px){.demo-settings-grid,.demo-quota-fields,.demo-evidence-fields{grid-template-columns:1fr}}
+
+.demo-output-dialog{width:min(760px,calc(100vw - 24px));max-height:88dvh;overflow:auto}
+.demo-output-map-row{display:grid;grid-template-columns:90px minmax(140px,1fr) 90px auto;align-items:end;gap:8px;padding:10px;margin:8px 0;border:1px solid #e0eae6;border-radius:10px;background:#fbfdfc}
+.demo-output-map-row label{display:grid;gap:5px;font-size:12px}.demo-output-map-row input{min-height:40px}.demo-output-order{display:flex;gap:5px}.demo-output-order button{min-width:40px;min-height:40px}
+.demo-output-confirm{display:flex!important;align-items:flex-start;gap:8px;margin:14px 0}.demo-output-confirm input{min-height:20px;width:20px}
+@media(max-width:600px){.demo-output-map-row{grid-template-columns:1fr 1fr}.demo-output-map-row label:nth-child(2){grid-column:1/-1}.demo-output-order{grid-column:1/-1}}

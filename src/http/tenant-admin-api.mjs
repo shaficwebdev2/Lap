@@ -18,6 +18,9 @@ const TENANT_AUDIT = new RegExp(`^/api/v1/tenants/(${UUID})/audit$`);
 const TENANT_AUDIT_EXPORT = new RegExp(`^/api/v1/tenants/(${UUID})/audit/export$`);
 const TENANT_MEMBER_ACTION = new RegExp(`^/api/v1/tenants/(${UUID})/members/(${UUID})/(deactivate|reactivate|password-reset)$`);
 const PLATFORM_TENANT_STATUS = new RegExp(`^/api/v1/platform/tenants/(${UUID})/status$`);
+const PLATFORM_TENANT_READINESS = new RegExp(`^/api/v1/platform/tenants/(${UUID})/readiness$`);
+const PLATFORM_TENANT_ACCEPTANCE = new RegExp(`^/api/v1/platform/tenants/(${UUID})/customer-acceptance$`);
+const PLATFORM_TENANT_GO_LIVE = new RegExp(`^/api/v1/platform/tenants/(${UUID})/go-live$`);
 const PLATFORM_TENANT_PROFILE = new RegExp(`^/api/v1/platform/tenants/(${UUID})/company-configuration$`);
 const PLATFORM_TENANT_STEP = new RegExp(`^/api/v1/platform/tenants/(${UUID})/onboarding/([a-z_]+)$`);
 
@@ -41,7 +44,10 @@ function status(code) {
     'ONBOARDING_COMPANY_PROFILE_REQUIRED', 'ONBOARDING_ACTIVE_COMPANY_ADMIN_REQUIRED', 'ONBOARDING_DOCUMENT_INTAKE_SOURCE_REQUIRED',
     'ONBOARDING_PUBLISHED_OUTPUT_PROFILE_REQUIRED', 'ONBOARDING_SAMPLE_OUTPUT_REQUIRED', 'LAST_ACTIVE_COMPANY_ADMIN_REQUIRED',
     'MEMBER_NOT_ACTIVE', 'MEMBER_NOT_DEACTIVATED', 'MEMBER_ACCOUNT_ACTION_ALREADY_FINISHED', 'USER_ALREADY_LINKED_TO_COMPANY',
-    'AUTH_EMAIL_ALREADY_IN_USE', 'TENANT_SLUG_ALREADY_EXISTS', 'OWNER_ALREADY_LINKED_TO_COMPANY','AUDIT_EXPORT_LIMIT_EXCEEDED'].includes(code)) return 409;
+    'AUTH_EMAIL_ALREADY_IN_USE', 'TENANT_SLUG_ALREADY_EXISTS', 'OWNER_ALREADY_LINKED_TO_COMPANY','AUDIT_EXPORT_LIMIT_EXCEEDED','TENANT_NOT_PENDING_ACTIVATION','TENANT_ACTIVATION_READINESS_INCOMPLETE',
+    'TENANT_INTAKE_INTEGRATION_NOT_READY','TENANT_ACTIVATION_MUST_USE_READINESS_GATE','TENANT_GO_LIVE_READINESS_INCOMPLETE',
+    'TENANT_ALREADY_LIVE','PASSWORD_CHANGE_NOT_REQUIRED'].includes(code)) return 409;
+  if (code === 'PASSWORD_CHANGE_REQUIRED') return 403;
   if (code.startsWith('INVALID_') || code === 'PLATFORM_CHANGE_REASON_REQUIRED' || code === 'MEMBER_ACCOUNT_ACTION_REASON_REQUIRED' ||
     code === 'PLATFORM_ADMIN_NOT_CONFIGURED' || code === 'REQUEST_BODY_TOO_LARGE' || code === 'INVALID_JSON_BODY') {
     if (code === 'REQUEST_BODY_TOO_LARGE') return 413;
@@ -87,9 +93,80 @@ export async function handleTenantAdminApi({ request, env = process.env, userCli
   }
 
   try {
+    if (request.method === 'POST' && path === '/api/v1/me/password-change') {
+      const contentTypeError = requireJson(request);
+      if (contentTypeError) return contentTypeError;
+      const body = await bodyJson(request);
+      if (typeof body.new_password !== 'string' || body.new_password.length < 12 || body.new_password.length > 128 || !body.new_password.trim()) {
+        return response(400, { error: 'INVALID_INITIAL_PASSWORD' });
+      }
+      const admin = await adminFactory(env);
+      const { data: memberships, error: membershipError } = await admin.from('tenant_memberships')
+        .select('id,must_change_password').eq('user_id', user.id).limit(20);
+      if (membershipError) throw Object.assign(new Error('INITIAL_PASSWORD_CHANGE_LOOKUP_FAILED'), { code: 'INITIAL_PASSWORD_CHANGE_LOOKUP_FAILED' });
+      if (!(memberships ?? []).some(row => row.must_change_password === true)) return response(409, { error: 'PASSWORD_CHANGE_NOT_REQUIRED' });
+      const { error: authError } = await admin.auth.admin.updateUserById(user.id, { password: body.new_password });
+      if (authError) throw Object.assign(new Error('INITIAL_PASSWORD_UPDATE_FAILED'), { code: 'INITIAL_PASSWORD_UPDATE_FAILED' });
+      const { data, error } = await admin.rpc('platform_complete_initial_password_change', { p_user_id: user.id });
+      if (error) throw Object.assign(new Error('INITIAL_PASSWORD_CHANGE_FINALIZATION_FAILED'), { code: 'INITIAL_PASSWORD_CHANGE_FINALIZATION_FAILED' });
+      return response(200, { password_changed: true, memberships_updated: data?.memberships_updated ?? 0 });
+    }
+
     if (request.method === 'GET' && path === '/api/v1/platform/me') {
       const allowed = await isPlatformAdmin(user.id, env, adminFactory);
       return response(200, { user_id: user.id, is_platform_admin: allowed, platform_admin_configured: Boolean(String(env.PLATFORM_ADMIN_USER_IDS ?? '').trim() || (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY)) });
+    }
+
+    if (request.method === 'GET' && path === '/api/v1/platform/onboarding') {
+      const denied = await requirePlatformAdmin(user.id, env, adminFactory);
+      if (denied) return denied;
+      const admin = await adminFactory(env);
+      const { data, error } = await admin.rpc('platform_list_tenant_readiness');
+      if (error) throw Object.assign(new Error('PLATFORM_ONBOARDING_READINESS_LIST_FAILED'), { code: 'PLATFORM_ONBOARDING_READINESS_LIST_FAILED' });
+      return response(200, { tenants: data ?? [] });
+    }
+
+    const readinessMatch = PLATFORM_TENANT_READINESS.exec(path);
+    if (request.method === 'GET' && readinessMatch) {
+      const denied = await requirePlatformAdmin(user.id, env, adminFactory);
+      if (denied) return denied;
+      const admin = await adminFactory(env);
+      const { data, error } = await admin.rpc('platform_get_tenant_readiness', { p_tenant_id: readinessMatch[1] });
+      if (error) throw Object.assign(new Error(error.message === 'TENANT_NOT_FOUND' ? 'TENANT_NOT_FOUND' : 'PLATFORM_TENANT_READINESS_LOOKUP_FAILED'), { code: error.message === 'TENANT_NOT_FOUND' ? 'TENANT_NOT_FOUND' : 'PLATFORM_TENANT_READINESS_LOOKUP_FAILED' });
+      return response(200, { readiness: data });
+    }
+
+    const acceptanceMatch = PLATFORM_TENANT_ACCEPTANCE.exec(path);
+    if (request.method === 'POST' && acceptanceMatch) {
+      const denied = await requirePlatformAdmin(user.id, env, adminFactory);
+      if (denied) return denied;
+      const contentTypeError = requireJson(request);
+      if (contentTypeError) return contentTypeError;
+      const body = await bodyJson(request);
+      const admin = await adminFactory(env);
+      const { data, error } = await admin.rpc('platform_record_tenant_customer_acceptance', {
+        p_tenant_id: acceptanceMatch[1], p_actor_user_id: user.id,
+        p_customer_name: body.customer_name, p_customer_role: body.customer_role,
+        p_acceptance_method: body.acceptance_method, p_evidence_reference: body.evidence_reference,
+      });
+      if (error) throw Object.assign(new Error(error.message === 'INVALID_CUSTOMER_ACCEPTANCE_EVIDENCE' ? error.message : 'PLATFORM_CUSTOMER_ACCEPTANCE_RECORD_FAILED'), { code: error.message === 'INVALID_CUSTOMER_ACCEPTANCE_EVIDENCE' ? error.message : 'PLATFORM_CUSTOMER_ACCEPTANCE_RECORD_FAILED' });
+      return response(201, { acceptance: data });
+    }
+
+    const goLiveMatch = PLATFORM_TENANT_GO_LIVE.exec(path);
+    if (request.method === 'POST' && goLiveMatch) {
+      const denied = await requirePlatformAdmin(user.id, env, adminFactory);
+      if (denied) return denied;
+      const contentTypeError = requireJson(request);
+      if (contentTypeError) return contentTypeError;
+      const body = await bodyJson(request);
+      if (typeof body.reason !== 'string' || body.reason.trim().length < 10 || body.reason.trim().length > 500) return response(400, { error: 'PLATFORM_STATUS_REASON_REQUIRED' });
+      const admin = await adminFactory(env);
+      const { data, error } = await admin.rpc('platform_mark_tenant_live', {
+        p_tenant_id: goLiveMatch[1], p_actor_user_id: user.id, p_reason: body.reason.trim(),
+      });
+      if (error) throw Object.assign(new Error(error.message === 'TENANT_GO_LIVE_READINESS_INCOMPLETE' ? error.message : 'PLATFORM_TENANT_GO_LIVE_FAILED'), { code: error.message === 'TENANT_GO_LIVE_READINESS_INCOMPLETE' ? error.message : 'PLATFORM_TENANT_GO_LIVE_FAILED' });
+      return response(200, { tenant: data });
     }
 
     if (request.method === 'GET' && path === '/api/v1/platform/tenants') {
@@ -97,7 +174,7 @@ export async function handleTenantAdminApi({ request, env = process.env, userCli
       if (denied) return denied;
       const admin = await adminFactory(env);
       const [tenantResult, profileResult, stepResult, membershipResult] = await Promise.all([
-        admin.from('tenants').select('id,name,slug,status,created_at,updated_at').order('created_at', { ascending: false }).limit(500),
+        admin.from('tenants').select('id,name,slug,status,preferred_intake_method,created_at,updated_at').order('created_at', { ascending: false }).limit(500),
         admin.from('tenant_operational_profiles').select('tenant_id,legal_name,country_code,base_currency,timezone,preferred_language,weight_unit,volume_unit,supported_document_types,supported_bill_types,updated_at').limit(500),
         admin.from('tenant_onboarding_steps').select('tenant_id,step_code,status,evidence_summary,updated_at').limit(3000),
         admin.from('tenant_memberships').select('tenant_id,status').limit(5000),
@@ -133,13 +210,17 @@ export async function handleTenantAdminApi({ request, env = process.env, userCli
       const admin = await adminFactory(env);
       const created = await createTenantWithOwner(admin, {
         actorUserId: user.id, name: body.name, slug: body.slug,
-        email: body.owner_email, password: body.owner_password, reason: body.reason,
+        email: body.owner_email, reason: body.reason ?? 'Company created through platform onboarding wizard.',
+        profile: body.profile ?? { legal_name: body.name, country_code: body.country_code ?? 'UG', base_currency: body.base_currency ?? 'UGX', timezone: body.timezone ?? 'Africa/Kampala' },
+        intakeMethod: body.intake_method ?? 'manual',
       });
       // Keep the HTTP contract consistent with GET /platform/tenants, whose
       // company records identify tenants with `id`. The database RPC returns
       // `tenant_id`; expose both during the transition for older clients.
       const tenant = { ...created, id: created.tenant_id ?? created.id ?? null };
-      return response(201, { tenant });
+      const temporaryPassword = tenant.temporary_password;
+      delete tenant.temporary_password;
+      return response(201, { tenant, temporary_password: temporaryPassword, initial_password_change_required: true, setup_warnings: tenant.setup_warnings ?? [] });
     }
 
     const platformProfileMatch = PLATFORM_TENANT_PROFILE.exec(path);
@@ -191,18 +272,19 @@ export async function handleTenantAdminApi({ request, env = process.env, userCli
       if (!['active', 'suspended'].includes(body.status)) return response(400, { error: 'INVALID_PLATFORM_TENANT_STATUS' });
       if (typeof body.reason !== 'string' || body.reason.trim().length < 10 || body.reason.trim().length > 500) return response(400, { error: 'PLATFORM_STATUS_REASON_REQUIRED' });
       const admin = await adminFactory(env);
+      let rpcName = 'platform_set_tenant_status';
+      let rpcArgs = { p_tenant_id: platformStatusMatch[1], p_actor_user_id: user.id, p_new_status: body.status, p_reason: body.reason.trim() };
       if (body.status === 'active') {
-        const requiredSteps = ['company_details', 'users_and_roles', 'document_intake', 'output_formats', 'sample_validation', 'customer_acceptance'];
-        const { data: recordedSteps, error: stepsError } = await admin.from('tenant_onboarding_steps')
-          .select('step_code,status').eq('tenant_id', platformStatusMatch[1]);
-        if (stepsError) throw Object.assign(new Error('PLATFORM_ONBOARDING_RELEASE_GATE_CHECK_FAILED'), { code: 'PLATFORM_ONBOARDING_RELEASE_GATE_CHECK_FAILED' });
-        const completed = new Set((recordedSteps ?? []).filter(step => step.status === 'completed').map(step => step.step_code));
-        const missingSteps = requiredSteps.filter(step => !completed.has(step));
-        if (missingSteps.length) return response(409, { error: 'TENANT_ONBOARDING_RELEASE_GATE_INCOMPLETE', missing_steps: missingSteps });
+        const { data: tenant, error: tenantError } = await admin.from('tenants').select('status').eq('id', platformStatusMatch[1]).maybeSingle();
+        if (tenantError) throw Object.assign(new Error('PLATFORM_TENANT_STATUS_LOOKUP_FAILED'), { code: 'PLATFORM_TENANT_STATUS_LOOKUP_FAILED' });
+        if (!tenant) return response(404, { error: 'TENANT_NOT_FOUND' });
+        if (tenant.status === 'pending') {
+          if (!['manual', 'email', 'whatsapp'].includes(body.intake_method)) return response(400, { error: 'INVALID_TENANT_INTAKE_METHOD' });
+          rpcName = 'platform_activate_tenant';
+          rpcArgs = { p_tenant_id: platformStatusMatch[1], p_actor_user_id: user.id, p_intake_method: body.intake_method, p_reason: body.reason.trim() };
+        }
       }
-      const { data, error } = await admin.rpc('platform_set_tenant_status', {
-        p_tenant_id: platformStatusMatch[1], p_actor_user_id: user.id, p_new_status: body.status, p_reason: body.reason.trim(),
-      });
+      const { data, error } = await admin.rpc(rpcName, rpcArgs);
       if (error) throw Object.assign(new Error('PLATFORM_TENANT_STATUS_FAILED'), { code: 'PLATFORM_TENANT_STATUS_FAILED' });
       return response(200, { tenant: data });
     }

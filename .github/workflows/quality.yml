@@ -33,3 +33,32 @@ jobs:
 
       - name: Check JavaScript source syntax
         run: npm run check
+
+  database-migrations:
+    name: Fresh PostgreSQL migrations and RPC inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lap_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lap_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply every migration to a fresh PostgreSQL database and verify source RPCs
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/lap_test
+        run: node scripts/run-database-migrations.mjs

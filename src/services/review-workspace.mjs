@@ -21,18 +21,20 @@ export async function authenticateReviewRequest(userClient, accessToken) {
 
 export async function listUserTenants(userClient, userId) {
   const { data, error } = await userClient.from('tenant_memberships')
-    .select('tenant_id,tenants(id,name,slug,status)')
+    .select('tenant_id,must_change_password,tenants(id,name,slug,status)')
     .eq('user_id', userId).eq('status','active').limit(100);
   throwDb(error,'TENANT_LIST_FAILED');
+  if ((data ?? []).some(row => row.must_change_password === true)) fail('PASSWORD_CHANGE_REQUIRED');
   return (data ?? []).filter(x => x.tenants?.status === 'active').map(x => x.tenants);
 }
 
 export async function getTenantPermissions(userClient, { tenantId, userId }) {
   assertUUID(tenantId,'INVALID_TENANT_ID');
   const { data: membership, error: membershipError } = await userClient.from('tenant_memberships')
-    .select('id,tenants!inner(status)').eq('tenant_id',tenantId).eq('user_id',userId).eq('status','active').maybeSingle();
+    .select('id,must_change_password,tenants!inner(status)').eq('tenant_id',tenantId).eq('user_id',userId).eq('status','active').maybeSingle();
   throwDb(membershipError,'TENANT_MEMBERSHIP_LOOKUP_FAILED');
   if (!membership?.id) fail('TENANT_ACCESS_DENIED');
+  if (membership.must_change_password === true) fail('PASSWORD_CHANGE_REQUIRED');
   if (membership.tenants && membership.tenants.status !== 'active') fail('TENANT_SUSPENDED');
   const { data: roleLinks, error: roleError } = await userClient.from('membership_roles')
     .select('role_id').eq('tenant_id',tenantId).eq('membership_id',membership.id).limit(20);
@@ -48,9 +50,10 @@ export async function getTenantPermissions(userClient, { tenantId, userId }) {
 export async function requireTenantPermission(userClient, { tenantId, userId, permission }) {
   assertUUID(tenantId,'INVALID_TENANT_ID');
   const { data: membership, error: membershipError } = await userClient.from('tenant_memberships')
-    .select('id,tenants!inner(status)').eq('tenant_id',tenantId).eq('user_id',userId).eq('status','active').maybeSingle();
+    .select('id,must_change_password,tenants!inner(status)').eq('tenant_id',tenantId).eq('user_id',userId).eq('status','active').maybeSingle();
   throwDb(membershipError,'TENANT_MEMBERSHIP_LOOKUP_FAILED');
   if (!membership?.id) fail('TENANT_ACCESS_DENIED');
+  if (membership.must_change_password === true) fail('PASSWORD_CHANGE_REQUIRED');
   if (membership.tenants && membership.tenants.status !== 'active') fail('TENANT_SUSPENDED');
   const { data: roleLinks, error: roleError } = await userClient.from('membership_roles')
     .select('role_id').eq('tenant_id',tenantId).eq('membership_id',membership.id).limit(20);

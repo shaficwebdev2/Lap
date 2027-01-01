@@ -65,7 +65,7 @@ export async function handlePlatformProspectsApi({request,env=process.env,userCl
         admin.from('platform_prospect_notes').select('id,body,created_by,created_at').eq('prospect_id',id).order('created_at',{ascending:false}).limit(100),
         admin.from('platform_prospect_events').select('id,actor_user_id,event_type,previous_status,new_status,metadata,created_at').eq('prospect_id',id).order('created_at',{ascending:false}).limit(100),
         admin.from('platform_prospect_consents').select('id,status,grantor_name,grantor_role,consent_method,consent_text_version,purpose_description,permitted_scopes,granted_at,expires_at,withdrawn_at,recorded_by').eq('prospect_id',id).order('created_at',{ascending:false}).limit(20),
-        admin.from('platform_demo_workspaces').select('id,status,storage_prefix,processing_profile_version,expires_at,legal_hold,created_at,updated_at').eq('prospect_id',id).order('created_at',{ascending:false}).limit(20),
+        admin.from('platform_demo_workspaces').select('id,status,consent_id,storage_prefix,processing_profile_version,expires_at,legal_hold,purged_at,created_at,updated_at').eq('prospect_id',id).order('created_at',{ascending:false}).limit(20),
       ]);
       if(p.error||n.error||e.error||c.error||w.error)throw new Error('PROSPECT_DETAIL_FAILED'); if(!p.data)return response(404,{error:'PROSPECT_NOT_FOUND'});
       return response(200,{prospect:p.data,notes:n.data??[],events:e.data??[],consents:c.data??[],demo_workspaces:w.data??[]});

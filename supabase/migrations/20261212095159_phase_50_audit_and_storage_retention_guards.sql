@@ -6,7 +6,7 @@ begin;
 insert into public.permissions (code, description)
 values (
   'audit.read',
-  'Read and export the company's audit history'
+  'Read and export the company''s audit history'
 )
 on conflict (code) do nothing;
 

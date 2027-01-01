@@ -70,14 +70,60 @@ export async function reconcileDemoUploadReservations({adminClient,scanner,limit
  return {checked:(rows??[]).length,recovered,failed};
 }
 
+export async function cleanupExpiredDemoPagePreviews({adminClient,limit=50}){
+ const cutoff=new Date().toISOString();
+ const {data:rows,error}=await adminClient.from('platform_demo_document_page_previews')
+  .select('id,storage_key').lt('expires_at',cutoff).order('expires_at',{ascending:true}).limit(limit);
+ if(error)throw new Error('DEMO_PAGE_PREVIEW_EXPIRY_LOOKUP_FAILED');
+ let removed=0,failed=0;
+ for(const row of rows??[]){
+  const deletion=await adminClient.storage.from('prospect-demo-documents').remove([row.storage_key]);
+  if(deletion.error){failed++;continue;}
+  const deleted=await adminClient.from('platform_demo_document_page_previews').delete().eq('id',row.id);
+  if(deleted.error){failed++;continue;}
+  removed++;
+ }
+ return {checked:(rows??[]).length,removed,failed};
+}
+
 export async function runDemoProcessingBatch({adminClient,workerId,limit=1,leaseSeconds=120,ocrProvider=null,scanner=null,enabled=process.env.ENABLE_DEMO_PROCESSING==='true'}){
- if(!enabled)return {claimed:0,failed:0,recovered:0,uploadRecovery:{checked:0,recovered:0,failed:0},results:[]};
- const reclaimed=await adminClient.rpc('platform_reclaim_expired_demo_jobs',{p_limit:50,p_retry_delay_seconds:60});if(reclaimed.error)throw new Error('DEMO_JOB_RECLAMATION_FAILED');const expired=await adminClient.rpc('platform_expire_demo_workspaces',{p_limit:100});if(expired.error)throw new Error('DEMO_WORKSPACE_EXPIRY_FAILED');const cancelled=await adminClient.rpc('platform_cancel_ineligible_demo_jobs',{p_limit:100});if(cancelled.error)throw new Error('DEMO_JOB_SCOPE_CLEANUP_FAILED');const uploadRecovery=await reconcileDemoUploadReservations({adminClient,scanner,limit:10});
- const policyQuery=adminClient.from('platform_demo_quota_policies').select('max_runtime_seconds').eq('id',true);let maxRuntimeSeconds=900;if(typeof policyQuery.single==='function'){const {data:policy,error:policyError}=await policyQuery.single();if(policyError)throw new Error('DEMO_QUOTA_POLICY_LOOKUP_FAILED');maxRuntimeSeconds=Number(policy?.max_runtime_seconds??900);}
+ if(!enabled)return {claimed:0,failed:0,recovered:0,uploadRecovery:{checked:0,recovered:0,failed:0},maintenance_warnings:[],results:[]};
+ const maintenanceWarnings=[];
+ let recovered=0,expired=0,cancelled=0,uploadRecovery={checked:0,recovered:0,failed:0},pagePreviewCleanup={checked:0,removed:0,failed:0};
+ // Maintenance is best-effort. A broken cleanup RPC must never prevent the
+ // durable claim operation from taking available jobs off the queue.
+ try{
+  const reclaimed=await adminClient.rpc('platform_reclaim_expired_demo_jobs',{p_limit:50,p_retry_delay_seconds:60});
+  if(reclaimed.error)maintenanceWarnings.push('DEMO_JOB_RECLAMATION_FAILED');
+  else recovered=Number(reclaimed.data?.recovered??0);
+ }catch{maintenanceWarnings.push('DEMO_JOB_RECLAMATION_FAILED');}
+ try{
+  const expiry=await adminClient.rpc('platform_expire_demo_workspaces',{p_limit:100});
+  if(expiry.error)maintenanceWarnings.push('DEMO_WORKSPACE_EXPIRY_FAILED');
+  else expired=Number(expiry.data?.expired??0);
+ }catch{maintenanceWarnings.push('DEMO_WORKSPACE_EXPIRY_FAILED');}
+ try{
+  const cleanup=await adminClient.rpc('platform_cancel_ineligible_demo_jobs',{p_limit:100});
+  if(cleanup.error)maintenanceWarnings.push('DEMO_JOB_SCOPE_CLEANUP_FAILED');
+  else cancelled=Number(cleanup.data?.cancelled??0);
+ }catch{maintenanceWarnings.push('DEMO_JOB_SCOPE_CLEANUP_FAILED');}
+ try{uploadRecovery=await reconcileDemoUploadReservations({adminClient,scanner,limit:10});}
+ catch{maintenanceWarnings.push('DEMO_UPLOAD_RECONCILIATION_FAILED');}
+ try{pagePreviewCleanup=await cleanupExpiredDemoPagePreviews({adminClient,limit:50});}
+ catch{maintenanceWarnings.push('DEMO_PAGE_PREVIEW_EXPIRY_CLEANUP_FAILED');}
+ let maxRuntimeSeconds=900;
+ try{
+  const policyQuery=adminClient.from('platform_demo_quota_policies').select('max_runtime_seconds').eq('id',true);
+  if(typeof policyQuery.single==='function'){
+   const {data:policy,error:policyError}=await policyQuery.single();
+   if(policyError)maintenanceWarnings.push('DEMO_QUOTA_POLICY_LOOKUP_FAILED');
+   else maxRuntimeSeconds=Number(policy?.max_runtime_seconds??900);
+  }
+ }catch{maintenanceWarnings.push('DEMO_QUOTA_POLICY_LOOKUP_FAILED');}
  const jobs=await claimDemoProcessingJobs(adminClient,{workerId:`demo-${workerId}`.slice(0,120),limit,leaseSeconds});
  const results=await Promise.all(jobs.map(async job=>{
   const result=await processDemoProcessingJob({adminClient,job,workerId:`demo-${workerId}`.slice(0,120),ocrProvider,maxRuntimeSeconds});
   return {ok:result.status==='needs_review',jobId:job.id,...result};
  }));
- return {claimed:jobs.length,failed:results.filter(x=>!x.ok).length,recovered:Number(reclaimed.data?.recovered??0),expired:Number(expired.data?.expired??0),cancelled:Number(cancelled.data?.cancelled??0),uploadRecovery,results};
+ return {claimed:jobs.length,failed:results.filter(x=>!x.ok).length,recovered,expired,cancelled,uploadRecovery,pagePreviewCleanup,maintenance_warnings:maintenanceWarnings,results};
 }

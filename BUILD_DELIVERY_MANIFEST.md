@@ -72,3 +72,33 @@ Source baseline: Phase 135 security-audit codebase; preserves Phases 115C–135
 - GitHub connector returned 404 for the named private repository and no accessible repositories for the supplied owner filter; no push occurred.
 - Render exposes `My Workspace` and `Shadow`; workspace identity must be confirmed before service inspection. No Render resource was read or changed in this phase.
 - See `PHASE139_FINAL_RELEASE_RECONCILIATION_2026-12-15.md`. Overall release remains blocked pending the live acceptance gates listed there.
+
+## Phases 208–216 — Phase 207 baseline, onboarding, Demo Centre and final acceptance (31 December 2026)
+
+- Phase 208: corrected the forward database/API defects from the Phase 207 handoff; added source RPC inventory and a fresh PostgreSQL CI runner.
+- Phase 209: added the pending → active/setting-up → live company lifecycle, with separate activation and Go Live evidence gates.
+- Phase 210: added one-time temporary owner credentials and mandatory first password change for newly provisioned owner accounts.
+- Phase 211: consent withdrawal revokes processing/display scope, cancels queued work and fails closed.
+- Phase 212: guided Demo Centre upload, scan, processing and review progression with bounded status polling and explicit failure/retry states.
+- Phase 213: added private page-preview storage and page/field evidence navigation for PDF review.
+- Phase 214: replaced raw report JSON with customer-facing results, honest elapsed-time metrics, manual workload estimates, printable presentation and watermarked preview downloads.
+- Phase 215: added email-based prospect conversion, retention-safe purge manifest, purge lease, legal-hold race protection, child-first database deletion and minimal audit retention.
+- Phase 216: added deterministic source acceptance reporting and explicit production blockers.
+- Added `scripts/database-journeys.sql` to exercise a synthetic prospect → consent → upload → processing → review → output preview → conversion → activation → withdrawal → purge journey in disposable PostgreSQL CI.
+
+### Latest local verification
+
+- `npm test`: 821 total; 820 passed; 1 skipped; 0 failed.
+- `npm run check`: 295 JavaScript files checked; 0 syntax failures.
+- `node scripts/release-acceptance.mjs`: source syntax gate passed; production remains blocked by external acceptance gates.
+- Fresh PostgreSQL migration and synthetic journey: authored and wired into GitHub Actions, but not executed in this local container.
+- Connected `logistics-automation-dev` migration history ends at Phase 203. Phase 208–215 migrations are pending; none were applied by this work.
+- `package-lock.json` remains missing; no lockfile was fabricated.
+
+### Not performed
+
+- No GitHub push, Render deployment, Supabase migration or production setting change.
+- No authenticated browser test with two independent tenants, no live worker/scanner test, no live Gmail/Graph/WhatsApp test, no backup restore or rollback rehearsal, and no held-out Uganda accuracy benchmark.
+- The Render Blueprint still excludes the always-running worker; demo and production processing remain blocked until a safe worker/scanner deployment is approved.
+
+**Release decision: NOT APPROVED FOR PRODUCTION.** Source tests are not a substitute for database, tenant-isolation, worker, provider, browser, recovery or customer acceptance evidence.

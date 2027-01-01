@@ -25,6 +25,7 @@ import { handlePlatformDemoDocumentsApi } from './http/platform-demo-documents-a
 import { handlePlatformDemoProcessingApi } from './http/platform-demo-processing-api.mjs';
 import { handlePlatformDemoReviewApi } from './http/platform-demo-review-api.mjs';
 import { handlePlatformDemoReleaseApi } from './http/platform-demo-release-api.mjs';
+import { handlePlatformDemoPurgeApi } from './http/platform-demo-purge-api.mjs';
 import { handlePlatformObservabilityApi } from './http/platform-observability-api.mjs';
 import { handlePlatformControlApi } from './http/platform-control-api.mjs';
 import { isReviewApiPath, isNotificationApiPath } from './http/route-matches.mjs';
@@ -79,6 +80,9 @@ const server = createServer(async (req, res) => {
       '/review.js': ['public/review.js', 'text/javascript; charset=utf-8'],
       '/review.css': ['public/review.css', 'text/css; charset=utf-8'],
       '/admin': ['public/admin.html', 'text/html; charset=utf-8'],
+      '/admin/errors.js': ['public/admin/errors.js', 'text/javascript; charset=utf-8'],
+      '/admin/ui.js': ['public/admin/ui.js', 'text/javascript; charset=utf-8'],
+      '/admin/router.js': ['public/admin/router.js', 'text/javascript; charset=utf-8'],
       '/admin.js': ['public/admin.js', 'text/javascript; charset=utf-8'],
       '/admin.css': ['public/admin.css', 'text/css; charset=utf-8'],
     };
@@ -90,6 +94,12 @@ const server = createServer(async (req, res) => {
       const workspaceHeader = url.pathname === '/admin' ? 'platform-admin' : url.pathname === '/review' ? 'company-workspace' : null;
       res.writeHead(200, { 'content-type': contentType, 'cache-control': cacheControl, ...getStaticSecurityHeaders(), ...(workspaceHeader ? { 'x-lap-workspace': workspaceHeader } : {}) });
       res.end(bytes);
+      return;
+    }
+    if (/^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/purge(?:-preview)?$/.test(url.pathname)) {
+      const result = await handlePlatformDemoPurgeApi({ request: req });
+      res.writeHead(result.statusCode, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(result.body));
       return;
     }
     if (/^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/(?:output-profiles|report|lifecycle|convert|release-evidence|release-gate|quota-policy)$/.test(url.pathname) || /^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}\/output-preview$/.test(url.pathname) || /^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/output-previews\/[0-9a-f-]{36}$/.test(url.pathname)) {
@@ -104,13 +114,13 @@ const server = createServer(async (req, res) => {
       res.end(JSON.stringify(result.body));
       return;
     }
-    if (/^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}\/process$/.test(url.pathname)) {
+    if (/^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}\/(?:process|processing-status)$/.test(url.pathname)) {
       const result = await handlePlatformDemoProcessingApi({ request: req });
       res.writeHead(result.statusCode, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify(result.body));
       return;
     }
-    if ((/^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/documents$/.test(url.pathname) && req.method === 'GET') || /^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}\/preview$/.test(url.pathname)) {
+    if ((/^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/documents$/.test(url.pathname) && req.method === 'GET') || /^\/api\/v1\/platform\/demo-workspaces\/[0-9a-f-]{36}\/documents\/[0-9a-f-]{36}\/(?:preview|pages)$/.test(url.pathname)) {
       const result = await handlePlatformDemoDocumentsApi({ request: req });
       res.writeHead(result.statusCode, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify(result.body));
@@ -200,7 +210,7 @@ const server = createServer(async (req, res) => {
       res.end(JSON.stringify(result.body));
       return;
     }
-    if (url.pathname === '/api/v1/platform/tenants' || /^\/api\/v1\/platform\/tenants\/[0-9a-f-]{36}\/(?:status|company-configuration|onboarding\/[a-z_]+)$/.test(url.pathname) || url.pathname === '/api/v1/platform/me' || url.pathname.includes('/members') || url.pathname.includes('/audit')) {
+    if (url.pathname === '/api/v1/platform/tenants' || url.pathname === '/api/v1/platform/onboarding' || url.pathname === '/api/v1/me/password-change' || /^\/api\/v1\/platform\/tenants\/[0-9a-f-]{36}\/(?:status|readiness|go-live|customer-acceptance|company-configuration|onboarding\/[a-z_]+)$/.test(url.pathname) || url.pathname === '/api/v1/platform/me' || url.pathname.includes('/members') || url.pathname.includes('/audit')) {
       const result = await handleTenantAdminApi({ request: req });
       res.writeHead(result.statusCode, { 'content-type': 'application/json', 'cache-control': 'no-store' });
       res.end(JSON.stringify(result.body));

@@ -40,6 +40,10 @@ test('Phase 91 reports observed run/document/decision metrics without claiming a
  assert.match(releaseApi,/accuracy_claim:null/);
  assert.match(releaseApi,/OCR confidence and extraction confidence are not correctness/);
  assert.match(releaseApi,/human_review_coverage/);
+ assert.match(releaseApi,/average_processing_seconds/);
+ assert.match(releaseApi,/average_recording_window_seconds/);
+ assert.match(releaseApi,/One sample is not an accuracy measurement/);
+ assert.match(releaseApi,/sample_comparison/);
  assert.match(releaseApi,/correctness_rate:null/);
 });
 
@@ -54,7 +58,9 @@ test('Phase 92 enforces bounded global demo quotas atomically at insert time',()
  assert.match(migration,/platform_update_demo_quota_policy/);
  assert.match(migration,/DEMO_UPLOAD_RATE_LIMITED/);
  assert.match(server,/quota-policy/);
- assert.match(ui,/data-demo-quota/);
+ assert.match(ui,/demo-settings-quota-form/);
+ assert.match(ui,/demo-settings-evidence-form/);
+ assert.doesNotMatch(ui,/data-demo-quota/);
 });
 
 test('Phase 93 lifecycle actions require reasons and legal holds block closure/expiry',()=>{
@@ -65,7 +71,8 @@ test('Phase 93 lifecycle actions require reasons and legal holds block closure/e
  assert.match(migration,/platform_set_demo_legal_hold/);
  assert.match(migration,/retention_due_at/);
  assert.match(migration,/platform_set_demo_retention_due/);
- assert.match(ui,/Original documents are retained; no permanent deletion occurred/);
+ assert.match(ui,/No data was deleted/);
+ assert.match(ui,/Delete demo data now/);
 });
 
 test('Phase 94 conversion is explicit, atomic and creates a fresh production tenant without demo file copying',()=>{
@@ -73,7 +80,7 @@ test('Phase 94 conversion is explicit, atomic and creates a fresh production ten
  assert.match(migration,/public\.platform_create_tenant_with_owner\(p_actor_user_id,p_owner_user_id,p_tenant_name,p_tenant_slug,p_conversion_reason\)/);
  assert.match(migration,/demo_documents_transferred',false/);
  assert.match(releaseApi,/confirm_conversion!==true\|\|body\.confirm_fresh_tenant!==true/);
- assert.match(releaseApi,/A new production tenant was created\. Prospect demo documents were not copied/);
+ assert.match(releaseApi,/fresh pending production tenant was created using the existing confirmed owner account/);
 });
 
 test('Phase 95 release matrix exposes all required isolation and security gate categories',()=>{
@@ -116,4 +123,29 @@ test('demo processing remains disabled by default and the server routes the new 
  assert.match(server,/release-gate/);
  assert.match(ui,/Create verified CSV preview profile/);
  assert.match(ui,/Create verified XML preview profile/);
+});
+
+
+test('demo preview persistence supplies the required immutable watermark exactly once',()=>{
+ const finalDefinition=migration.slice(migration.lastIndexOf('create or replace function public.platform_record_demo_output_preview'));
+ assert.match(finalDefinition,/output_content,watermark,created_by/);
+ assert.match(finalDefinition,/p_output_content,'DEMO PREVIEW ONLY — NOT FOR CUSTOMS OR PRODUCTION',p_actor_user_id/);
+});
+
+test('prospect conversion atomically records the new tenant reference',()=>{
+ assert.match(migration,/pipeline_status='converted',converted_tenant_id=v_conversion\.tenant_id,updated_at=now\(\)/);
+});
+
+test('demo expiry event insert qualifies columns shared by both joined relations',()=>{
+ assert.match(migration,/select changed\.id,changed\.prospect_id,w\.created_by,'lifecycle_expire'/);
+});
+
+test('preview quota is reserved only by the database insert trigger',()=>{
+ assert.match(migration,/create trigger platform_demo_preview_quota_before_insert before insert on public\.platform_demo_output_previews/);
+ assert.doesNotMatch(releaseApi,/platform_reserve_demo_usage/);
+});
+
+test('demo centre uses explicit row actions without the stale positional row click handler',()=>{
+ assert.match(ui,/data-demo-open-prospect/);
+ assert.equal(ui.includes("$('demo-prospects').addEventListener('click'"),false);
 });

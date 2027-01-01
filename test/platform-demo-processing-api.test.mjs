@@ -22,3 +22,23 @@ test('consent withdrawal, workspace state and scan failures block job creation',
   const result=await handlePlatformDemoProcessingApi({request:request(),env,userClientFactory:async()=>userFactory(),adminClientFactory:async()=>({rpc:async()=>({data:null,error:{message:code}})})});assert.equal(result.statusCode,409);assert.equal(result.body.error,code);
  }
 });
+
+function statusRequest(){return {url:`/api/v1/platform/demo-workspaces/${DEMO}/documents/${DOC}/processing-status`,method:'GET',headers:{authorization:'Bearer ok'},resume(){}};}
+function query(data,error=null){const q={select(){return q;},eq(){return q;},order(){return q;},limit(){return q;},maybeSingle:async()=>({data,error})};return q;}
+test('demo processing status endpoint returns bounded job state without requiring an idempotency key',async()=>{
+ const rows={platform_demo_workspaces:{id:DEMO,status:'ready',expires_at:'2099-12-31T00:00:00Z',legal_hold:false,consent_id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'},platform_prospect_consents:{status:'active',permitted_scopes:['receive','store','process','display','retain'],expires_at:null},platform_demo_processing_jobs:{id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',status:'succeeded',attempts:1,max_attempts:3,last_error_code:null,available_at:null,updated_at:'2026-12-31T00:00:00Z'},platform_demo_processing_runs:{id:'ffffffff-ffff-4fff-8fff-ffffffffffff',status:'needs_review',error_code:null,document_type:'commercial_invoice',updated_at:'2026-12-31T00:00:00Z',extraction_payload:{secret:'not returned'}}};
+ const result=await handlePlatformDemoProcessingApi({request:statusRequest(),env,userClientFactory:async()=>userFactory(),adminClientFactory:async()=>({from:table=>query(rows[table])})});
+ assert.equal(result.statusCode,200);assert.equal(result.body.status,'needs_review');assert.equal(result.body.consent_active,true);assert.equal(result.body.run.document_type,'commercial_invoice');assert.equal(JSON.stringify(result.body).includes('extraction_payload'),false);
+});
+
+test('demo processing status reports withdrawn consent without exposing document content',async()=>{
+ const rows={platform_demo_workspaces:{id:DEMO,status:'paused',expires_at:'2099-12-31T00:00:00Z',legal_hold:false,consent_id:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'},platform_prospect_consents:{status:'withdrawn',permitted_scopes:['receive','store','process','display','retain'],expires_at:null},platform_demo_processing_jobs:{id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',status:'cancelled',attempts:1,max_attempts:3,last_error_code:'PROSPECT_CONSENT_WITHDRAWN',available_at:null,updated_at:'2026-12-31T00:00:00Z'},platform_demo_processing_runs:{id:'ffffffff-ffff-4fff-8fff-ffffffffffff',status:'failed',error_code:'PROSPECT_CONSENT_WITHDRAWN',document_type:null,updated_at:'2026-12-31T00:00:00Z'}};
+ const result=await handlePlatformDemoProcessingApi({request:statusRequest(),env,userClientFactory:async()=>userFactory(),adminClientFactory:async()=>({from:table=>query(rows[table])})});
+ assert.equal(result.statusCode,200);assert.equal(result.body.consent_active,false);assert.equal(result.body.job.status,'cancelled');assert.equal(result.body.run.error_code,'PROSPECT_CONSENT_WITHDRAWN');
+});
+
+
+test('server dispatch includes the processing status endpoint', async()=>{
+ const server=await (await import('node:fs/promises')).readFile(new URL('../src/server.mjs',import.meta.url),'utf8');
+ assert.match(server,/process\|processing-status/);
+});

@@ -37,9 +37,14 @@ test('platform admin provides a structured onboarding pipeline and full customer
   assert.match(html, /id="page-onboarding"/);
   assert.match(html, /id="start-company-onboarding"/);
   assert.match(js, /start-company-onboarding/);
-  assert.match(js, /\['pending','setup'\]\.includes\(t\.status\)/);
+  assert.match(js, /loadOnboardingPipeline/);
+  assert.match(js, /t\.stage==='pending'\|\|t\.stage==='setting_up'/);
+  assert.match(js, /data-activate-tenant/);
+  assert.match(js, /data-go-live-tenant/);
   assert.match(html, /data-page="onboarding"/);
   assert.match(html, /End-to-end customer journey/);
+  assert.match(html, /Separate Go Live milestone/);
+  assert.match(html, /Record customer acceptance/);
   for (const id of ['onboarding-setup-count','onboarding-pending-count','onboarding-blocked-count','onboarding-active-count','onboarding-pipeline-list','onboarding-filter']) assert.match(html,new RegExp(`id="${id}"`),id);
   for (const stage of ['company_details','users_and_roles','document_intake','output_formats','sample_validation','customer_acceptance']) assert.ok(js.includes(`${stage}:`),stage);
   assert.match(js, /platform\/tenants\/\$\{state\.companyId\}\/onboarding/);
@@ -85,11 +90,68 @@ test('platform integrations workspace owns outbound notification route and remin
   assert.match(html,/Platform administrators configure and verify each company’s intake channels here/);
 });
 
-test('Phase 203 creates new tenants pending and retains the six-checkpoint activation gate', async () => {
+test('Phase 203 pending tenants use the Phase 209 activation and Go Live readiness gates', async () => {
   const migration = await read('supabase/migrations/20261224120000_phase_203_company_onboarding_pending_state.sql');
+  const lifecycle = await read('supabase/migrations/20261231130000_phase_209_tenant_activation_and_go_live.sql');
   const api = await read('src/http/tenant-admin-api.mjs');
   assert.match(migration, /values\(trim\(p_name\),p_slug,'pending'\)/);
   assert.match(migration, /platform_create_tenant_with_owner/);
-  assert.match(api, /TENANT_ONBOARDING_RELEASE_GATE_INCOMPLETE/);
-  assert.match(api, /requiredSteps = \['company_details', 'users_and_roles', 'document_intake', 'output_formats', 'sample_validation', 'customer_acceptance'\]/);
+  assert.match(lifecycle, /platform_activate_tenant/);
+  assert.match(lifecycle, /platform_mark_tenant_live/);
+  assert.match(lifecycle, /published_csv_required',true/);
+  assert.match(lifecycle, /asycuda_xml_required',false/);
+  assert.match(api, /platform_list_tenant_readiness/);
+  assert.match(api, /platform_record_tenant_customer_acceptance/);
+});
+
+
+test('company owner credentials are one-time and force password change before company operations', async () => {
+  const html = await read('public/admin.html');
+  const reviewHtml = await read('public/review.html');
+  const admin = await read('public/admin.js');
+  const review = await read('public/review.js');
+  assert.doesNotMatch(html, /id="company-password"/);
+  assert.match(html, /company-credentials-dialog/);
+  assert.match(admin, /temporary_password/);
+  assert.match(reviewHtml, /initial-password-dialog/);
+  assert.match(review, /api\('\/api\/v1\/me\/password-change'/);
+  assert.match(review, /PASSWORD_CHANGE_REQUIRED/);
+});
+
+
+test('company creation uses a four-step wizard with Uganda defaults and no password collection', async () => {
+  const html = await read('public/admin.html');
+  const js = await read('public/admin.js');
+  for (const step of ['1 · Company','2 · Administrator','3 · Intake','4 · Review']) assert.ok(html.includes(step), step);
+  assert.match(html, /id="company-country"[\s\S]*value="UG" selected/);
+  assert.match(html, /id="company-currency"[\s\S]*value="UGX" selected/);
+  assert.match(html, /id="company-intake-method"/);
+  assert.match(js, /showCompanyWizardStep/);
+  assert.match(js, /intake_method:\$\('company-intake-method'\)\.value/);
+});
+
+
+test('Demo Centre shows evidence-derived guided stages, readiness and bounded processing status', async()=>{
+ const js=await read('public/admin.js');
+ const css=await read('public/admin.css');
+ assert.match(js,/Guided demo journey/);
+ assert.match(js,/processing-status/);
+ assert.match(js,/pollDemoProcessing/);
+ assert.match(js,/demo-readiness-panel/);
+ assert.match(js,/not an end-to-end processing guarantee/);
+ assert.match(js,/you can leave this screen and return later/);
+ assert.match(css,/demo-flow-steps/);
+});
+
+
+test('Demo results presentation avoids internal JSON and labels workload estimates honestly',async()=>{
+ const js=await read('public/admin.js');
+ const css=await read('public/admin.css');
+ assert.match(js,/async function showDemoResults/);
+ assert.match(js,/One sample is not an accuracy measurement/);
+ assert.match(js,/not measured savings/);
+ assert.match(js,/Print \/ Save as PDF/);
+ assert.match(js,/Extracted value/);
+ assert.match(js,/Human-reviewed value/);
+ assert.match(css,/@media print/);
 });

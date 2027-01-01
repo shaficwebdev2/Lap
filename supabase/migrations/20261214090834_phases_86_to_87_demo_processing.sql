@@ -137,9 +137,9 @@ begin
  if p_run_status not in ('needs_review','succeeded','failed') then raise exception 'INVALID_DEMO_RUN_STATUS' using errcode='22023'; end if;
  update public.platform_demo_processing_runs set status=p_run_status,document_type=p_document_type,classification_confidence=p_classification_confidence,
   language_status=p_language_status,raw_text_sha256_hex=p_raw_text_sha256_hex,ocr_engine=p_ocr_engine,ocr_engine_version=p_ocr_engine_version,
-  extraction_payload=p_extraction_payload,error_code=p_error_code,finished_at=now(),updated_at=now() where job_id=p_job.id and status in ('queued','running');
+  extraction_payload=p_extraction_payload,error_code=p_error_code,finished_at=now(),updated_at=now() where job_id=p_job_id and status in ('queued','running');
  if not found then raise exception 'DEMO_PROCESSING_RUN_STATE_CONFLICT' using errcode='55000'; end if;
- update public.platform_demo_processing_jobs set status=case when p_run_status='failed' then 'dead_letter' else 'succeeded' end,lease_owner=null,lease_expires_at=null,last_error_code=p_error_code,updated_at=now() where id=p_job.id;
+ update public.platform_demo_processing_jobs set status=case when p_run_status='failed' then 'dead_letter' else 'succeeded' end,lease_owner=null,lease_expires_at=null,last_error_code=p_error_code,updated_at=now() where id=p_job_id;
  insert into public.platform_demo_workspace_events(demo_workspace_id,prospect_id,actor_user_id,event_type,object_id,metadata)
  values(v_job.demo_workspace_id,v_job.prospect_id,(select created_by from public.platform_demo_processing_jobs where id=v_job.id),'processing_job_completed',v_job.id,jsonb_build_object('run_status',p_run_status,'document_type',p_document_type,'error_code',p_error_code,'worker_id',p_worker_id));
  return true;

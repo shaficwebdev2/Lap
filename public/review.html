@@ -46,7 +46,7 @@
         <section id="review-panel" class="panel review-panel"><div class="empty-state"><h2>Select a shipment</h2><p>Original documents and extracted information will appear here side by side. Machine suggestions remain separate from human decisions.</p></div></section>
       </div>
     </section>
-    <div id="notice" class="notice" role="status" aria-live="polite"></div>
+    <dialog id="initial-password-dialog" class="reason-dialog"><form id="initial-password-form" method="dialog"><h2>Change your temporary password</h2><p class="fine">For security, change the one-time password provided by your platform administrator before opening your company workspace.</p><label>New password<input id="initial-new-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><label>Confirm new password<input id="initial-confirm-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><p id="initial-password-error" class="error-text" role="alert"></p><div class="form-actions"><button class="primary" type="submit">Save new password</button></div></form></dialog><div id="notice" class="notice" role="status" aria-live="polite"></div>
   </main>
   <script src="/review.js" defer></script>
   <script src="/review-pwa.js" defer></script>

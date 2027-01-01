@@ -49,3 +49,44 @@ test('demo worker batch claims and processes jobs only when explicitly enabled',
  const result=await runDemoProcessingBatch({adminClient:admin,workerId:'base-worker-01',enabled:true,limit:1});
  assert.equal(result.claimed,1);assert.equal(result.failed,0);assert.equal(result.results[0].status,'needs_review');
 });
+
+
+test('demo maintenance failure does not prevent durable job claiming and processing',async()=>{
+ const admin=adminFactory();const baseRpc=admin.rpc;admin.rpc=async(name,args)=>{
+  if(name==='platform_expire_demo_workspaces')return {data:null,error:{message:'maintenance unavailable'}};
+  if(name==='platform_claim_demo_processing_jobs'){admin.calls.push({name,args});return {data:[{...job,lease_owner:'demo-base-worker-01'}],error:null};}
+  return baseRpc(name,args);
+ };
+ const result=await runDemoProcessingBatch({adminClient:admin,workerId:'base-worker-01',enabled:true,limit:1});
+ assert.equal(result.claimed,1);assert.equal(result.results[0].status,'needs_review');
+ assert.ok(result.maintenance_warnings.includes('DEMO_WORKSPACE_EXPIRY_FAILED'));
+ assert.ok(admin.calls.some(call=>call.name==='platform_claim_demo_processing_jobs'));
+});
+
+test('demo maintenance RPC exception is isolated and the worker still attempts to claim jobs',async()=>{
+ const admin=adminFactory();const baseRpc=admin.rpc;admin.rpc=async(name,args)=>{
+  if(name==='platform_reclaim_expired_demo_jobs')throw new Error('maintenance exception');
+  if(name==='platform_claim_demo_processing_jobs'){admin.calls.push({name,args});return {data:[],error:null};}
+  return baseRpc(name,args);
+ };
+ const result=await runDemoProcessingBatch({adminClient:admin,workerId:'base-worker-02',enabled:true,limit:1});
+ assert.equal(result.claimed,0);assert.ok(result.maintenance_warnings.includes('DEMO_JOB_RECLAMATION_FAILED'));
+ assert.ok(admin.calls.some(call=>call.name==='platform_claim_demo_processing_jobs'));
+});
+
+test('expired private demo page previews are removed from storage before metadata rows are deleted',async()=>{
+ const calls=[];
+ const admin={
+  from(table){
+   if(table==='platform_demo_document_page_previews')return {
+    select(){return this;},lt(){return this;},order(){return this;},limit:async()=>({data:[{id:'preview-1',storage_key:'demos/workspace/page.png'}],error:null}),
+    delete(){return {eq:async(_key,id)=>{calls.push({deleted:id});return {data:null,error:null};}};}
+   };
+   throw new Error(table);
+  },
+  storage:{from:bucket=>({remove:async keys=>{calls.push({bucket,keys});return {data:keys,error:null};}})}
+ };
+ const {cleanupExpiredDemoPagePreviews}=await import('../src/services/demo-processing-worker.mjs');
+ const result=await cleanupExpiredDemoPagePreviews({adminClient:admin});
+ assert.deepEqual(result,{checked:1,removed:1,failed:0});assert.equal(calls[0].bucket,'prospect-demo-documents');assert.equal(calls[1].deleted,'preview-1');
+});

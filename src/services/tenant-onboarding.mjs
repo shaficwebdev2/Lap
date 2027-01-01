@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { requireTenantPermission } from './review-workspace.mjs';
 
 const MIN_PASSWORD_LENGTH = 12;
@@ -75,9 +76,10 @@ async function finishAccountAction(adminClient, { tenantId, actionId, actorUserI
   return data;
 }
 
-export async function createTenantWithOwner(adminClient, { actorUserId, name, slug, email, password, reason }) {
+export async function createTenantWithOwner(adminClient, { actorUserId, name, slug, email, reason, profile = null, intakeMethod = 'manual' }) {
   const ownerEmail = normalizedEmail(email, 'INVALID_OWNER_EMAIL');
-  const ownerPassword = validatePassword(password);
+  if (!['manual','email','whatsapp'].includes(intakeMethod)) fail('INVALID_TENANT_INTAKE_METHOD');
+  const ownerPassword = randomBytes(24).toString('base64url');
   const tenantName = String(name ?? '').trim();
   if (!tenantName || tenantName.length > 200) fail('INVALID_TENANT_NAME');
   const tenantSlug = String(slug ?? slugify(tenantName)).trim().toLowerCase();
@@ -97,7 +99,28 @@ export async function createTenantWithOwner(adminClient, { actorUserId, name, sl
     if (!cleaned) fail('OWNER_AUTH_ACCOUNT_CLEANUP_REQUIRED');
     fail(error.message === 'TENANT_SLUG_ALREADY_EXISTS' ? 'TENANT_SLUG_ALREADY_EXISTS' : 'TENANT_CREATION_FAILED');
   }
-  return { ...data, owner_email: ownerEmail, owner_account_created: true };
+  const setupWarnings = [];
+  if (profile && data?.tenant_id) {
+    const { error: profileError } = await adminClient.rpc('platform_save_tenant_operational_profile', {
+      p_tenant_id: data.tenant_id, p_actor_user_id: actorUserId,
+      p_legal_name: profile.legal_name ?? tenantName, p_country_code: profile.country_code ?? 'UG',
+      p_timezone: profile.timezone ?? 'Africa/Kampala', p_preferred_language: 'en',
+      p_base_currency: profile.base_currency ?? 'UGX', p_weight_unit: profile.weight_unit ?? 'kg',
+      p_volume_unit: profile.volume_unit ?? 'cbm',
+      p_supported_document_types: ['bill_of_lading','commercial_invoice','packing_list','cargo_manifest','delivery_order','certificate_of_origin'],
+      p_supported_bill_types: ['master','house'], p_reason: auditReason,
+    });
+    if (profileError) setupWarnings.push('COMPANY_PROFILE_SAVE_FAILED');
+  }
+  if (data?.tenant_id) {
+    const { error: preferenceError } = await adminClient.rpc('platform_set_tenant_intake_preference', {
+      p_tenant_id: data.tenant_id, p_actor_user_id: actorUserId, p_intake_method: intakeMethod,
+    });
+    if (preferenceError) setupWarnings.push('INTAKE_PREFERENCE_SAVE_FAILED');
+  }
+  return { ...data, owner_email: ownerEmail, owner_account_created: true, temporary_password: ownerPassword,
+    initial_password_change_required: true, profile_saved: Boolean(profile) && !setupWarnings.includes('COMPANY_PROFILE_SAVE_FAILED'),
+    preferred_intake_method: intakeMethod, setup_warnings: setupWarnings };
 }
 
 export async function createTenantMember(userClient, adminClient, { tenantId, actorUserId, email, password, makeCompanyAdmin = false, makeSupervisor = false }) {

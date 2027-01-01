@@ -49,7 +49,7 @@ revoke all on public.tenant_output_profile_change_requests from anon,authenticat
 grant select on public.tenant_output_profile_change_requests to authenticated;
 
 insert into public.permissions(code,description)
-values ('outputs.approve_profile_change','Review and approve another user's output-format change request')
+values ('outputs.approve_profile_change','Review and approve another user''s output-format change request')
 on conflict(code) do nothing;
 insert into public.role_permissions(role_id,permission_code)
 select id,'outputs.approve_profile_change' from public.roles

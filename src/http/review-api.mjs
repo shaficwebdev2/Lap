@@ -26,6 +26,7 @@ function parseBearer(request) {
 function validateObject(body) { return body && typeof body === 'object' && !Array.isArray(body) ? body : null; }
 function requiredString(value, max=2000) { return typeof value==='string' && value.trim().length>0 && value.length<=max; }
 function rpcErrorStatus(code) {
+  if (code === 'PASSWORD_CHANGE_REQUIRED') return 403;
   if (code==='REQUEST_BODY_TOO_LARGE'||code==='REQUEST_CONTENT_LENGTH_MISMATCH') return 413;
   if (['AUTHENTICATION_FAILED','AUTHENTICATION_REQUIRED'].includes(code)) return 401;
   if (['TENANT_ACCESS_DENIED','PERMISSION_DENIED','REVIEW_PERMISSION_REQUIRED','CONFLICT_RESOLUTION_PERMISSION_REQUIRED','VALIDATION_OVERRIDE_PERMISSION_REQUIRED','SHIPMENT_APPROVAL_PERMISSION_REQUIRED','VALIDATION_RUN_PERMISSION_REQUIRED','VALIDATION_PROFILE_PERMISSION_REQUIRED'].includes(code)) return 403;

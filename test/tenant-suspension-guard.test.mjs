@@ -17,3 +17,8 @@ test('active tenant membership proceeds to permission checks',async()=>{
 test('manual uploads are rejected for suspended tenants before reading file bytes',async()=>{
  await assert.rejects(()=>authorizeManualUpload({userClient:client('suspended'),accessToken:'token',tenantId:TENANT}),e=>e.message==='TENANT_SUSPENDED');
 });
+
+test('initial company administrator must change the one-time password before tenant operations',async()=>{
+ const c=client('active');c.from=()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{id:'membership-id',must_change_password:true,tenants:{status:'active'}},error:null})});
+ await assert.rejects(()=>requireTenantPermission(c,{tenantId:TENANT,userId:USER,permission:'shipments.read'}),e=>e.code==='PASSWORD_CHANGE_REQUIRED');
+});

@@ -146,7 +146,7 @@ begin
  v_tenant:=public.platform_create_tenant_with_owner(p_actor_user_id,p_owner_user_id,p_tenant_name,p_tenant_slug,p_conversion_reason);
  insert into public.platform_demo_conversions(prospect_id,demo_workspace_id,tenant_id,owner_user_id,converted_by,configuration_transfer_authorized,document_transfer_authorized)
  values(v_prospect.id,v_workspace.id,(v_tenant->>'tenant_id')::uuid,p_owner_user_id,p_actor_user_id,coalesce(p_configuration_transfer_authorized,false),coalesce(p_document_transfer_authorized,false)) returning * into v_conversion;
- update public.platform_prospects set pipeline_status='converted',updated_at=now() where id=v_prospect.id;
+ update public.platform_prospects set pipeline_status='converted',converted_tenant_id=v_conversion.tenant_id,updated_at=now() where id=v_prospect.id;
  update public.platform_demo_workspaces set status='closed',closed_at=now(),updated_at=now() where id=v_workspace.id and status<>'closed';
  insert into public.platform_demo_workspace_events(demo_workspace_id,prospect_id,actor_user_id,event_type,object_id,metadata) values(v_workspace.id,v_prospect.id,p_actor_user_id,'prospect_converted',v_conversion.id,jsonb_build_object('tenant_id',v_conversion.tenant_id,'configuration_transfer_authorized',v_conversion.configuration_transfer_authorized,'document_transfer_authorized',v_conversion.document_transfer_authorized,'demo_documents_transferred',false));
  return jsonb_build_object('conversion_id',v_conversion.id,'tenant',v_tenant,'demo_documents_transferred',false,'configuration_transfer_authorized',v_conversion.configuration_transfer_authorized,'document_transfer_authorized',v_conversion.document_transfer_authorized);
@@ -170,8 +170,8 @@ begin
  select * into v_profile from public.platform_demo_output_profiles where id=p_output_profile_id and demo_workspace_id=p_demo_workspace_id and prospect_id=v_workspace.prospect_id and status='verified';
  if not found then raise exception 'VERIFIED_DEMO_OUTPUT_PROFILE_REQUIRED' using errcode='55000'; end if;
  if p_output_type not in ('csv','xml') or length(p_output_content)>10485760 or position('DEMO PREVIEW ONLY — NOT FOR CUSTOMS OR PRODUCTION' in p_output_content)=0 then raise exception 'INVALID_DEMO_OUTPUT_PREVIEW' using errcode='22023'; end if;
- insert into public.platform_demo_output_previews(demo_workspace_id,prospect_id,demo_document_id,processing_run_id,output_profile_id,output_type,source_sha256_hex,output_sha256_hex,output_content,created_by)
- values(p_demo_workspace_id,v_workspace.prospect_id,p_demo_document_id,p_processing_run_id,p_output_profile_id,p_output_type,p_source_sha256_hex,p_output_sha256_hex,p_output_content,p_actor_user_id) returning * into v_preview;
+ insert into public.platform_demo_output_previews(demo_workspace_id,prospect_id,demo_document_id,processing_run_id,output_profile_id,output_type,source_sha256_hex,output_sha256_hex,output_content,watermark,created_by)
+ values(p_demo_workspace_id,v_workspace.prospect_id,p_demo_document_id,p_processing_run_id,p_output_profile_id,p_output_type,p_source_sha256_hex,p_output_sha256_hex,p_output_content,'DEMO PREVIEW ONLY — NOT FOR CUSTOMS OR PRODUCTION',p_actor_user_id) returning * into v_preview;
  insert into public.platform_demo_workspace_events(demo_workspace_id,prospect_id,actor_user_id,event_type,object_id,metadata) values(p_demo_workspace_id,v_workspace.prospect_id,p_actor_user_id,'output_preview_generated',v_preview.id,jsonb_build_object('output_type',p_output_type,'output_sha256_hex',p_output_sha256_hex,'preview_only',true,'profile_version',v_profile.profile_version));
  return jsonb_build_object('id',v_preview.id,'output_type',v_preview.output_type,'output_sha256_hex',v_preview.output_sha256_hex,'created_at',v_preview.created_at,'preview_only',true);
 end;$function$;
@@ -287,7 +287,7 @@ declare v_count integer;
 begin
  if p_limit is null or p_limit not between 1 and 1000 then raise exception 'INVALID_DEMO_EXPIRY_LIMIT' using errcode='22023'; end if;
  with expired as (select id from public.platform_demo_workspaces where status in ('provisioning','ready','paused') and expires_at<=now() and legal_hold=false order by expires_at for update skip locked limit p_limit), changed as (update public.platform_demo_workspaces w set status='expired',updated_at=now() from expired e where w.id=e.id returning w.id,w.prospect_id)
- insert into public.platform_demo_workspace_events(demo_workspace_id,prospect_id,actor_user_id,event_type,metadata) select id,prospect_id,created_by,'lifecycle_expire',jsonb_build_object('reason','workspace_expiry_reached','actor_type','system_worker') from changed join public.platform_demo_workspaces w using(id);
+ insert into public.platform_demo_workspace_events(demo_workspace_id,prospect_id,actor_user_id,event_type,metadata) select changed.id,changed.prospect_id,w.created_by,'lifecycle_expire',jsonb_build_object('reason','workspace_expiry_reached','actor_type','system_worker') from changed join public.platform_demo_workspaces w using(id);
  get diagnostics v_count=row_count;
  return jsonb_build_object('expired',v_count);
 end;$function$;
@@ -341,7 +341,7 @@ begin
  v_tenant:=public.platform_create_tenant_with_owner(p_actor_user_id,p_owner_user_id,p_tenant_name,p_tenant_slug,p_conversion_reason);
  insert into public.platform_demo_conversions(prospect_id,demo_workspace_id,tenant_id,owner_user_id,converted_by,configuration_transfer_authorized,document_transfer_authorized)
  values(v_prospect.id,v_workspace.id,(v_tenant->>'tenant_id')::uuid,p_owner_user_id,p_actor_user_id,false,false) returning * into v_conversion;
- update public.platform_prospects set pipeline_status='converted',updated_at=now() where id=v_prospect.id;
+ update public.platform_prospects set pipeline_status='converted',converted_tenant_id=v_conversion.tenant_id,updated_at=now() where id=v_prospect.id;
  update public.platform_demo_workspaces set status='closed',closed_at=now(),updated_at=now() where id=v_workspace.id and status<>'closed';
  insert into public.platform_demo_workspace_events(demo_workspace_id,prospect_id,actor_user_id,event_type,object_id,metadata) values(v_workspace.id,v_prospect.id,p_actor_user_id,'prospect_converted',v_conversion.id,jsonb_build_object('tenant_id',v_conversion.tenant_id,'configuration_transfer_authorized',false,'document_transfer_authorized',false,'demo_documents_transferred',false));
  return jsonb_build_object('conversion_id',v_conversion.id,'tenant',v_tenant,'demo_documents_transferred',false,'configuration_transferred',false);
@@ -534,8 +534,8 @@ begin
  select * into v_profile from public.platform_demo_output_profiles where id=p_output_profile_id and demo_workspace_id=p_demo_workspace_id and prospect_id=v_workspace.prospect_id and status='verified';
  if not found then raise exception 'VERIFIED_DEMO_OUTPUT_PROFILE_REQUIRED' using errcode='55000'; end if;
  if p_output_type not in ('csv','xml') or length(p_output_content)>10485760 or position('DEMO PREVIEW ONLY — NOT FOR CUSTOMS OR PRODUCTION' in p_output_content)=0 then raise exception 'INVALID_DEMO_OUTPUT_PREVIEW' using errcode='22023'; end if;
- insert into public.platform_demo_output_previews(demo_workspace_id,prospect_id,consent_id,demo_document_id,processing_run_id,output_profile_id,output_type,source_sha256_hex,output_sha256_hex,output_content,created_by)
- values(p_demo_workspace_id,v_workspace.prospect_id,v_workspace.consent_id,p_demo_document_id,p_processing_run_id,p_output_profile_id,p_output_type,p_source_sha256_hex,p_output_sha256_hex,p_output_content,p_actor_user_id) returning * into v_preview;
+ insert into public.platform_demo_output_previews(demo_workspace_id,prospect_id,consent_id,demo_document_id,processing_run_id,output_profile_id,output_type,source_sha256_hex,output_sha256_hex,output_content,watermark,created_by)
+ values(p_demo_workspace_id,v_workspace.prospect_id,v_workspace.consent_id,p_demo_document_id,p_processing_run_id,p_output_profile_id,p_output_type,p_source_sha256_hex,p_output_sha256_hex,p_output_content,'DEMO PREVIEW ONLY — NOT FOR CUSTOMS OR PRODUCTION',p_actor_user_id) returning * into v_preview;
  insert into public.platform_demo_workspace_events(demo_workspace_id,prospect_id,actor_user_id,event_type,object_id,metadata) values(p_demo_workspace_id,v_workspace.prospect_id,p_actor_user_id,'output_preview_generated',v_preview.id,jsonb_build_object('output_type',p_output_type,'output_sha256_hex',p_output_sha256_hex,'preview_only',true,'profile_version',v_profile.profile_version));
  return jsonb_build_object('id',v_preview.id,'output_type',v_preview.output_type,'output_sha256_hex',v_preview.output_sha256_hex,'created_at',v_preview.created_at,'preview_only',true);
 end;$function$;

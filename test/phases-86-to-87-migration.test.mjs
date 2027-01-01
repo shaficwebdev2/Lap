@@ -37,3 +37,10 @@ test('processing completion persists only demo extraction payload and audit even
  assert.match(migration,/processing_job_completed/);
  assert.match(migration,/processing_job_failed/);
 });
+
+
+test('processing completion consistently uses the declared job id parameter',()=>{
+ assert.match(migration,/where job_id=p_job_id and status in \('queued','running'\)/);
+ assert.match(migration,/where id=p_job_id;/);
+ assert.doesNotMatch(migration,/p_job\.id/);
+});
